@@ -53,12 +53,28 @@ public class AssignmentService {
             throw new ValidationException("Technician " + technician.getFullName() + " is currently inactive.");
         }
 
-        if (complaint.getStatus() == edu.nie.campusfix.enums.ComplaintStatus.ASSIGNED
+        if ((complaint.getStatus() == edu.nie.campusfix.enums.ComplaintStatus.ASSIGNED
+                || complaint.getStatus() == edu.nie.campusfix.enums.ComplaintStatus.IN_PROGRESS)
                 && technician.getId().equals(complaint.getAssignedTechnicianId())) {
-            throw new ValidationException("Complaint is already assigned to " + technician.getFullName() + ".");
+            throw new ValidationException("Complaint is already assigned to " + technician.getFullName()
+                    + " (" + complaint.getStatus().getDisplayName() + ").");
         }
 
         complaint.assignTechnician(technician, assigner, note);
         return complaintRepository.save(complaint);
+    }
+
+    /**
+     * Verifies that a technician actor is still active in the persistent user repository before mutating work orders.
+     */
+    public void ensureTechnicianActorIsActive(User actor) {
+        Objects.requireNonNull(actor, "Actor cannot be null");
+        if (actor.getRole() == edu.nie.campusfix.enums.Role.TECHNICIAN) {
+            User persisted = userRepository.findById(actor.getId())
+                    .orElseThrow(() -> new UnauthorizedException("Technician account no longer exists."));
+            if (persisted instanceof TechnicianUser tech && !tech.isActive()) {
+                throw new UnauthorizedException("Technician account is currently inactive and cannot update tasks.");
+            }
+        }
     }
 }

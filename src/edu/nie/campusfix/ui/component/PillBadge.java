@@ -121,9 +121,9 @@ public class PillBadge extends JComponent {
 
     private void updatePreferredSize() {
         FontMetrics fm = getFontMetrics(getFont() != null ? getFont() : UITheme.FONT_BADGE);
-        int width = fm.stringWidth(text) + 22;
-        int height = fm.getHeight() + 8;
-        Dimension dim = new Dimension(Math.max(58, width), Math.max(24, height));
+        int width = fm.stringWidth(text) + UITheme.s(24);
+        int height = fm.getHeight() + UITheme.s(8);
+        Dimension dim = new Dimension(Math.max(UITheme.s(62), width), Math.max(UITheme.s(26), height));
         setPreferredSize(dim);
         setMinimumSize(dim);
         setMaximumSize(dim);
@@ -138,9 +138,13 @@ public class PillBadge extends JComponent {
 
     /**
      * Reusable direct pill-painting helper shared with ModernTable cell renderers.
+     * Safely clips and ellipsizes text if column width is constrained so text never bleeds outside borders.
      */
     public static void paintPill(Graphics2D g2, int x, int y, int w, int h,
                                  String label, Color bg, Color fg, Color border, java.awt.Font font) {
+        if (w <= 4 || h <= 4) {
+            return;
+        }
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
@@ -154,8 +158,30 @@ public class PillBadge extends JComponent {
         g2.setColor(fg);
         g2.setFont(font);
         FontMetrics fm = g2.getFontMetrics();
-        int tx = x + (w - fm.stringWidth(label)) / 2;
+        int maxTextWidth = Math.max(0, w - UITheme.s(14));
+        String displayLabel = fitText(label == null ? "" : label, fm, maxTextWidth);
+
+        java.awt.Shape oldClip = g2.getClip();
+        g2.clipRect(x + 3, y + 1, Math.max(0, w - 6), Math.max(0, h - 2));
+        int tx = x + (w - fm.stringWidth(displayLabel)) / 2;
         int ty = y + ((h - fm.getHeight()) / 2) + fm.getAscent();
-        g2.drawString(label, tx, ty);
+        g2.drawString(displayLabel, tx, ty);
+        g2.setClip(oldClip);
+    }
+
+    private static String fitText(String text, FontMetrics fm, int maxWidth) {
+        if (text.isEmpty() || fm.stringWidth(text) <= maxWidth) {
+            return text;
+        }
+        String ellipsis = "…";
+        int ellipsisW = fm.stringWidth(ellipsis);
+        if (maxWidth <= ellipsisW) {
+            return "";
+        }
+        int end = text.length();
+        while (end > 1 && fm.stringWidth(text.substring(0, end)) + ellipsisW > maxWidth) {
+            end--;
+        }
+        return text.substring(0, end) + ellipsis;
     }
 }

@@ -212,6 +212,7 @@ public class NewComplaintDialog extends JDialog {
         footer.add(cancelBtn);
         footer.add(submitBtn);
         add(footer, BorderLayout.SOUTH);
+        getRootPane().setDefaultButton(submitBtn);
     }
 
     private void addFormField(JPanel panel, GridBagConstraints gbc, int row, String labelText, JComponent comp) {
@@ -327,7 +328,8 @@ public class NewComplaintDialog extends JDialog {
                     complaintSubmitted = true;
                     JOptionPane.showMessageDialog(NewComplaintDialog.this,
                             "Complaint submitted successfully!\n\n"
-                                    + "Complaint ID: " + submittedComplaint.getId() + "\n"
+                                    + "Reference Code: " + submittedComplaint.getDisplayId() + "\n"
+                                    + "Full UUID: " + submittedComplaint.getId() + "\n"
                                     + "Calculated Priority: " + submittedComplaint.getPriority().getDisplayName()
                                     + " (Response Target: " + submittedComplaint.getPriority().getResponseTargetHours() + "h)\n"
                                     + "Status: " + submittedComplaint.getStatus().getDisplayName(),

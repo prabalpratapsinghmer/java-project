@@ -6,12 +6,14 @@ import edu.nie.campusfix.enums.ComplaintStatus;
 import edu.nie.campusfix.enums.Priority;
 import edu.nie.campusfix.enums.Severity;
 import edu.nie.campusfix.exception.ValidationException;
+import edu.nie.campusfix.util.ValidationUtil;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -83,6 +85,14 @@ public class Complaint {
         return id;
     }
 
+    /**
+     * Returns a concise, non-truncating uppercase reference code (e.g., "#BB4F28") for table views.
+     */
+    public String getDisplayId() {
+        String clean = id.replace("-", "").toUpperCase(Locale.ROOT);
+        return "#" + (clean.length() > 6 ? clean.substring(0, 6) : clean);
+    }
+
     public String getReporterId() {
         return reporterId;
     }
@@ -96,7 +106,11 @@ public class Complaint {
     }
 
     public void setTitle(String title) {
-        this.title = Objects.requireNonNull(title, "Title cannot be null");
+        Objects.requireNonNull(title, "Title cannot be null");
+        if (title.trim().length() < 3 || title.trim().length() > 100) {
+            throw new ValidationException("Complaint title must be between 3 and 100 characters.");
+        }
+        this.title = title.trim();
         this.updatedAt = Instant.now();
     }
 
@@ -114,7 +128,11 @@ public class Complaint {
     }
 
     public void setLocation(String location) {
-        this.location = Objects.requireNonNull(location, "Location cannot be null");
+        Objects.requireNonNull(location, "Location cannot be null");
+        if (location.trim().length() < 2 || location.trim().length() > 100) {
+            throw new ValidationException("Location must be between 2 and 100 characters.");
+        }
+        this.location = location.trim();
         this.updatedAt = Instant.now();
     }
 
@@ -123,7 +141,11 @@ public class Complaint {
     }
 
     public void setDescription(String description) {
-        this.description = Objects.requireNonNull(description, "Description cannot be null");
+        Objects.requireNonNull(description, "Description cannot be null");
+        if (description.trim().length() < 10 || description.trim().length() > 1000) {
+            throw new ValidationException("Description must be between 10 and 1000 characters.");
+        }
+        this.description = description.trim();
         this.updatedAt = Instant.now();
     }
 
@@ -180,7 +202,7 @@ public class Complaint {
         return Collections.unmodifiableList(auditHistory);
     }
 
-    public void addHistoryEntry(ComplaintHistoryEntry entry) {
+    private void addHistoryEntry(ComplaintHistoryEntry entry) {
         if (entry != null) {
             this.auditHistory.add(entry);
             this.updatedAt = Instant.now();
@@ -193,12 +215,15 @@ public class Complaint {
     public void assignTechnician(TechnicianUser technician, User assigner, String note) {
         Objects.requireNonNull(technician, "Technician cannot be null");
         Objects.requireNonNull(assigner, "Assigner cannot be null");
+        ValidationUtil.validateOptionalText(note, "Assignment note", 500);
 
         if (!status.canTransitionTo(ComplaintStatus.ASSIGNED)) {
             throw new ValidationException("Cannot assign complaint in status: " + status.getDisplayName());
         }
 
-        AuditActionType action = (status == ComplaintStatus.PENDING)
+        boolean initialAssign = (status == ComplaintStatus.PENDING);
+        String previousTechName = this.assignedTechnicianName;
+        AuditActionType action = initialAssign
                 ? AuditActionType.ASSIGNED
                 : AuditActionType.REASSIGNED;
 
@@ -207,9 +232,11 @@ public class Complaint {
         this.status = ComplaintStatus.ASSIGNED;
         this.updatedAt = Instant.now();
 
-        String comment = (note == null || note.isBlank())
+        String defaultComment = initialAssign
                 ? "Assigned to " + technician.getFullName()
-                : note;
+                : "Reassigned to " + technician.getFullName()
+                        + (previousTechName.isBlank() ? "" : " (previously " + previousTechName + ")");
+        String comment = (note == null || note.isBlank()) ? defaultComment : note.trim();
         addHistoryEntry(ComplaintHistoryEntry.create(assigner.getId(), assigner.getFullName(), action, comment));
     }
 
@@ -218,12 +245,13 @@ public class Complaint {
      */
     public void startWork(User actor, String note) {
         Objects.requireNonNull(actor, "Actor cannot be null");
+        ValidationUtil.validateOptionalText(note, "Work note", 500);
         if (!status.canTransitionTo(ComplaintStatus.IN_PROGRESS)) {
             throw new ValidationException("Cannot start work from status: " + status.getDisplayName());
         }
         this.status = ComplaintStatus.IN_PROGRESS;
         this.updatedAt = Instant.now();
-        String comment = (note == null || note.isBlank()) ? "Maintenance work commenced" : note;
+        String comment = (note == null || note.isBlank()) ? "Maintenance work commenced" : note.trim();
         addHistoryEntry(ComplaintHistoryEntry.create(actor.getId(), actor.getFullName(),
                 AuditActionType.WORK_STARTED, comment));
     }
@@ -233,9 +261,7 @@ public class Complaint {
      */
     public void resolve(User actor, String resolutionNotes) {
         Objects.requireNonNull(actor, "Actor cannot be null");
-        if (resolutionNotes == null || resolutionNotes.trim().length() < 5) {
-            throw new ValidationException("Resolution notes must be at least 5 characters.");
-        }
+        ValidationUtil.validateResolutionNotes(resolutionNotes);
         if (!status.canTransitionTo(ComplaintStatus.RESOLVED)) {
             throw new ValidationException("Cannot resolve complaint from status: " + status.getDisplayName());
         }

@@ -54,7 +54,7 @@ fi
 
 echo "Launching CampusFix – Smart Campus Maintenance and Complaint Management System..."
 if [ -n "$UI_SCALE_OPT" ]; then
-    $JAVA_CMD -Dsun.java2d.uiScale.enabled=true "$UI_SCALE_OPT" -cp out edu.nie.campusfix.Main "$@"
+    "$JAVA_CMD" -Dsun.java2d.uiScale.enabled=true "$UI_SCALE_OPT" -cp out edu.nie.campusfix.Main "$@"
 else
-    $JAVA_CMD -Dsun.java2d.uiScale.enabled=true -cp out edu.nie.campusfix.Main "$@"
+    "$JAVA_CMD" -Dsun.java2d.uiScale.enabled=true -cp out edu.nie.campusfix.Main "$@"
 fi

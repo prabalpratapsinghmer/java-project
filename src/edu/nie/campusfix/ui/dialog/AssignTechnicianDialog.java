@@ -53,12 +53,13 @@ public class AssignTechnicianDialog extends JDialog {
     private final ModernButton assignBtn;
     private final ModernButton cancelBtn = new ModernButton("Cancel", ModernButton.Style.SECONDARY);
 
-    private record TechnicianItem(TechnicianUser tech, long activeTasks, boolean specialtyMatch) {
+    private record TechnicianItem(TechnicianUser tech, long activeTasks, boolean specialtyMatch, boolean currentAssignee) {
         @Override
         public String toString() {
             String rec = specialtyMatch ? " ★ Match" : "";
+            String cur = currentAssignee ? " (Current)" : "";
             return tech.getFullName() + " [" + tech.getSpecialization().getDisplayName() + "]"
-                    + rec + " — Active Tasks: " + activeTasks;
+                    + rec + cur + " — Active Tasks: " + activeTasks;
         }
     }
 
@@ -129,10 +130,19 @@ public class AssignTechnicianDialog extends JDialog {
                         .thenComparing(TechnicianUser::getFullName))
                 .toList();
 
-        for (TechnicianUser t : activeTechs) {
+        int preferredIdx = 0;
+        for (int i = 0; i < activeTechs.size(); i++) {
+            TechnicianUser t = activeTechs.get(i);
             long active = activeByTechId.getOrDefault(t.getId(), 0L);
             boolean match = t.getSpecialization() == complaint.getCategory();
-            technicianCombo.addItem(new TechnicianItem(t, active, match));
+            boolean isCurrent = isReassign && t.getId().equals(complaint.getAssignedTechnicianId());
+            technicianCombo.addItem(new TechnicianItem(t, active, match, isCurrent));
+            if (isReassign && !isCurrent && preferredIdx == 0 && activeTechs.get(0).getId().equals(complaint.getAssignedTechnicianId())) {
+                preferredIdx = i;
+            }
+        }
+        if (technicianCombo.getItemCount() > preferredIdx) {
+            technicianCombo.setSelectedIndex(preferredIdx);
         }
 
         UITheme.styleComboBox(technicianCombo);
@@ -207,12 +217,20 @@ public class AssignTechnicianDialog extends JDialog {
         footer.add(cancelBtn);
         footer.add(assignBtn);
         add(footer, BorderLayout.SOUTH);
+        getRootPane().setDefaultButton(assignBtn);
     }
 
     private void handleAssign() {
         TechnicianItem selected = (TechnicianItem) technicianCombo.getSelectedItem();
         if (selected == null) {
             JOptionPane.showMessageDialog(this, "No active technician selected.", "Assignment Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if ((complaint.getStatus() == ComplaintStatus.ASSIGNED || complaint.getStatus() == ComplaintStatus.IN_PROGRESS)
+                && selected.tech().getId().equals(complaint.getAssignedTechnicianId())) {
+            JOptionPane.showMessageDialog(this,
+                    "This complaint is already assigned to " + selected.tech().getFullName() + ".\nPlease select a different technician to reassign.",
+                    "Already Assigned", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -249,7 +267,8 @@ public class AssignTechnicianDialog extends JDialog {
                             "Assignment Confirmed", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 } catch (InterruptedException | ExecutionException ex) {
-                    assignBtn.setText("Assign Technician");
+                    boolean isReassign = complaint.getStatus() != ComplaintStatus.PENDING;
+                    assignBtn.setText(isReassign ? "Confirm Reassignment" : "Assign Technician");
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     JOptionPane.showMessageDialog(AssignTechnicianDialog.this,
                             cause.getMessage(), "Assignment Error", JOptionPane.ERROR_MESSAGE);

@@ -31,7 +31,8 @@ public final class CsvExportUtil {
         // Formula injection defense: neutralize spreadsheet execution prefixes
         if (!text.isEmpty()) {
             char first = text.charAt(0);
-            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+            if (first == '=' || first == '+' || first == '-' || first == '@'
+                    || first == '\t' || first == '\r' || first == '\n') {
                 text = "'" + text;
             }
         }

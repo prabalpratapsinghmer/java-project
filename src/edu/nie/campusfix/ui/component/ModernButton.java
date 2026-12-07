@@ -26,13 +26,19 @@ public class ModernButton extends JButton {
     }
 
     private final Style style;
+    private boolean compact = false;
     private boolean isHovered = false;
     private boolean isPressed = false;
     private boolean isActive = false;
 
     public ModernButton(String text, Style style) {
+        this(text, style, false);
+    }
+
+    public ModernButton(String text, Style style, boolean compact) {
         super(text);
         this.style = style;
+        this.compact = compact;
         setFont(style == Style.SIDEBAR ? UITheme.FONT_BOLD : UITheme.FONT_SMALL_BOLD);
         setFocusPainted(false);
         setBorderPainted(false);
@@ -86,6 +92,12 @@ public class ModernButton extends JButton {
         return isActive;
     }
 
+    public void setCompact(boolean compact) {
+        this.compact = compact;
+        revalidate();
+        repaint();
+    }
+
     @Override
     public Dimension getPreferredSize() {
         FontMetrics fm = getFontMetrics(getFont());
@@ -93,7 +105,10 @@ public class ModernButton extends JButton {
         if (style == Style.SIDEBAR) {
             return new Dimension(Math.max(UITheme.s(216), textWidth + UITheme.s(36)), UITheme.s(46));
         }
-        return new Dimension(Math.max(UITheme.s(92), textWidth + UITheme.s(34)), UITheme.s(42));
+        if (compact) {
+            return new Dimension(Math.max(UITheme.s(78), textWidth + UITheme.s(26)), UITheme.s(36));
+        }
+        return new Dimension(Math.max(UITheme.s(88), textWidth + UITheme.s(30)), UITheme.s(40));
     }
 
     @Override
@@ -157,7 +172,7 @@ public class ModernButton extends JButton {
             }
         }
 
-        int arc = (style == Style.SIDEBAR) ? 8 : 8;
+        int arc = UITheme.s(8);
         if (bg.getAlpha() > 0) {
             g2.setColor(bg);
             g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
@@ -165,7 +180,7 @@ public class ModernButton extends JButton {
 
         if (style == Style.SIDEBAR && isActive) {
             g2.setColor(UITheme.PRIMARY);
-            g2.fillRoundRect(1, 7, 4, h - 14, 4, 4);
+            g2.fillRoundRect(1, UITheme.s(7), UITheme.s(4), h - UITheme.s(14), UITheme.s(4), UITheme.s(4));
         }
 
         if (border != null) {
@@ -177,7 +192,7 @@ public class ModernButton extends JButton {
         g2.setColor(fg);
         FontMetrics fm = g2.getFontMetrics();
         String txt = getText() != null ? getText() : "";
-        int textX = (style == Style.SIDEBAR) ? 18 : (w - fm.stringWidth(txt)) / 2;
+        int textX = (style == Style.SIDEBAR) ? UITheme.s(18) : (w - fm.stringWidth(txt)) / 2;
         int textY = ((h - fm.getHeight()) / 2) + fm.getAscent();
         g2.drawString(txt, textX, textY);
 

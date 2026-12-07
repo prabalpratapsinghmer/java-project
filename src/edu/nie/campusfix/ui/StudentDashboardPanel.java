@@ -101,6 +101,7 @@ public class StudentDashboardPanel extends JPanel {
         recentModel = new DefaultTableModel(recentCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -123,6 +124,7 @@ public class StudentDashboardPanel extends JPanel {
         tableModel = new DefaultTableModel(fullCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -163,12 +165,12 @@ public class StudentDashboardPanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // Top Greeting + Primary Action
-        JPanel headerRow = new JPanel(new BorderLayout(16, 0));
+        JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
         headerRow.add(UITheme.createPageHeader(
                 "Welcome back, " + currentUser.getFullName(),
                 "Track your reported campus maintenance issues and submit new requests."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
         JPanel ctaBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         ctaBox.setOpaque(false);
@@ -242,12 +244,12 @@ public class StudentDashboardPanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // Header
-        JPanel headerRow = new JPanel(new BorderLayout());
+        JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
         headerRow.add(UITheme.createPageHeader(
                 "My Complaints",
                 "Search, filter, and inspect the complete status history of your submissions."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
         ModernButton newBtn = new ModernButton("+ Submit New Complaint", ModernButton.Style.PRIMARY);
         newBtn.addActionListener(e -> openNewComplaintDialog());
@@ -305,11 +307,11 @@ public class StudentDashboardPanel extends JPanel {
         filterRow.add(statusFilter);
         filterRow.add(resetBtn);
 
-        JPanel actionRow = new JPanel(new BorderLayout());
+        JPanel actionRow = new JPanel(new BorderLayout(UITheme.s(12), 0));
         actionRow.setOpaque(false);
         resultCountLabel.setFont(UITheme.FONT_SMALL);
         resultCountLabel.setForeground(UITheme.TEXT_MUTED);
-        actionRow.add(resultCountLabel, BorderLayout.WEST);
+        actionRow.add(resultCountLabel, BorderLayout.CENTER);
 
         JPanel actionsBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actionsBox.setOpaque(false);
@@ -343,24 +345,32 @@ public class StudentDashboardPanel extends JPanel {
     }
 
     private void configureRecentColumns() {
-        recentTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(85));
-        recentTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(210));
-        recentTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(140));
-        recentTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(150));
-        recentTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(100));
-        recentTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(110));
-        recentTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(140));
+        recentTable.getColumnModel().getColumn(0).setMinWidth(UITheme.s(86));
+        recentTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(88));
+        recentTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(200));
+        recentTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(132));
+        recentTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(145));
+        recentTable.getColumnModel().getColumn(4).setMinWidth(UITheme.s(90));
+        recentTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(96));
+        recentTable.getColumnModel().getColumn(5).setMinWidth(UITheme.s(114));
+        recentTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(118));
+        recentTable.getColumnModel().getColumn(6).setMinWidth(UITheme.s(146));
+        recentTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(150));
     }
 
     private void configureFullColumns() {
-        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(85));
-        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(190));
-        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(135));
-        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(140));
-        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(100));
-        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(110));
-        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(130));
-        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(140));
+        complaintsTable.getColumnModel().getColumn(0).setMinWidth(UITheme.s(86));
+        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(88));
+        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(175));
+        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(124));
+        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(132));
+        complaintsTable.getColumnModel().getColumn(4).setMinWidth(UITheme.s(90));
+        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(94));
+        complaintsTable.getColumnModel().getColumn(5).setMinWidth(UITheme.s(114));
+        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(118));
+        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(118));
+        complaintsTable.getColumnModel().getColumn(7).setMinWidth(UITheme.s(146));
+        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(150));
     }
 
     public void loadData() {
@@ -384,7 +394,7 @@ public class StudentDashboardPanel extends JPanel {
         recentModel.setRowCount(0);
         for (Complaint c : recentList) {
             recentModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -408,7 +418,7 @@ public class StudentDashboardPanel extends JPanel {
         tableModel.setRowCount(0);
         for (Complaint c : currentList) {
             tableModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -419,7 +429,7 @@ public class StudentDashboardPanel extends JPanel {
             });
         }
         resultCountLabel.setText("Showing " + currentList.size() + " complaint" + (currentList.size() == 1 ? "" : "s")
-                + "  •  Click any column header to sort  •  Double-click a row for details");
+                + "  •  Click header to sort or double-click row for details");
         listCardLayout.show(listTableHolder, currentList.isEmpty() ? "EMPTY" : "TABLE");
     }
 
@@ -448,8 +458,7 @@ public class StudentDashboardPanel extends JPanel {
         }
     }
 
-    private String shortId(String id) {
-        if (id == null) return "";
-        return id.length() > 8 ? id.substring(0, 8) : id;
+    private ModernTable.IdBadgeValue idBadge(Complaint c) {
+        return new ModernTable.IdBadgeValue(c.getDisplayId(), c.getId());
     }
 }

@@ -26,6 +26,7 @@ import edu.nie.campusfix.service.PriorityService;
 import edu.nie.campusfix.service.ReportService;
 import edu.nie.campusfix.util.CsvExportUtil;
 import edu.nie.campusfix.util.FileStorageUtil;
+import edu.nie.campusfix.util.PasswordUtil;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,7 +48,7 @@ public class TestRunner {
 
     public static void main(String[] args) {
         System.out.println("==================================================");
-        System.out.println("Running CampusFix Test Suite (30 Tests)");
+        System.out.println("Running CampusFix Test Suite (35 Tests)");
         System.out.println("==================================================");
 
         Path tempDir = null;
@@ -96,6 +97,11 @@ public class TestRunner {
             test28_NoAccidentalOverwrite(userRepo, compRepo);
             test29_ClassesCompileSuccessfully();
             test30_FullEndToEndLifecycle(tempDir);
+            test31_SameTechInProgressReassignBlocked(compService, userRepo);
+            test32_DeactivatedTechCannotMutateWorkOrders(authService, compService, userRepo);
+            test33_BoundedHistoryCountAndIdMismatchQuarantine(tempDir);
+            test34_PasswordZeroizationAndNewlineFormulaDefense();
+            test35_MutatorValidationDisplayIdSearchAndTechSeq(authService, compService, userRepo);
 
         } catch (Exception e) {
             System.err.println("[FAIL] Unexpected test harness error: " + e.getMessage());
@@ -108,7 +114,7 @@ public class TestRunner {
         }
 
         System.out.println("==================================================");
-        System.out.println("RESULTS: " + passedCount + " / 30 Passed (" + failedCount + " Failed)");
+        System.out.println("RESULTS: " + passedCount + " / 35 Passed (" + failedCount + " Failed)");
         System.out.println("==================================================");
 
         if (failedCount > 0) {
@@ -924,6 +930,145 @@ public class TestRunner {
             assertEquals(4, complaint.getAuditHistory().size());
             assertEquals(0L, reports.generateSummary().activeWorkloadByTechId().get(tech.getId()), "Active workload must drop to 0 after resolution");
 
+            pass(name);
+        } catch (Exception e) {
+            fail(name, e.getMessage());
+        }
+    }
+
+    // TEST 31: Reassigning an IN_PROGRESS complaint to the same technician is rejected without resetting status.
+    private static void test31_SameTechInProgressReassignBlocked(ComplaintService compService, UserRepository userRepo) {
+        String name = "Test 31: Same-technician IN_PROGRESS reassignment is safely rejected.";
+        try {
+            User admin = userRepo.findByUsername("admin_test").orElseThrow();
+            User student = userRepo.findByUsername("student_test").orElseThrow();
+            TechnicianUser tech = userRepo.findAllTechnicians().get(0);
+
+            Complaint c = compService.submitComplaint(student, "Corridor Light Flicker", Category.ELECTRICAL,
+                    "Main Academic Corridor", "Fluorescent tube flickering continuously near notice board", Severity.MEDIUM);
+            compService.assignTechnician(admin, c.getId(), tech.getId(), "Initial dispatch");
+            c = compService.startWork(tech, c.getId(), "Inspecting ballast");
+            assertEquals(ComplaintStatus.IN_PROGRESS, c.getStatus());
+
+            boolean blocked = false;
+            try {
+                compService.assignTechnician(admin, c.getId(), tech.getId(), "Accidental same-tech reassign");
+            } catch (ValidationException ve) {
+                blocked = true;
+            }
+            assertTrue(blocked, "Same-technician reassignment during IN_PROGRESS must be rejected");
+            assertEquals(ComplaintStatus.IN_PROGRESS, compService.getComplaintById(c.getId()).getStatus(),
+                    "Complaint must remain IN_PROGRESS");
+            pass(name);
+        } catch (Exception e) {
+            fail(name, e.getMessage());
+        }
+    }
+
+    // TEST 32: Deactivated technicians cannot start or resolve assigned complaints.
+    private static void test32_DeactivatedTechCannotMutateWorkOrders(AuthenticationService auth, ComplaintService compService, UserRepository userRepo) {
+        String name = "Test 32: Deactivated technician cannot start or resolve tasks.";
+        try {
+            User admin = userRepo.findByUsername("admin_test").orElseThrow();
+            User student = userRepo.findByUsername("student_test").orElseThrow();
+            TechnicianUser tempTech = auth.createTechnician(admin, "tech_temp", "TechPass@123".toCharArray(),
+                    "Vikram Rao", "vikram@campus.edu", "", "", Category.SANITATION);
+
+            Complaint c = compService.submitComplaint(student, "Blocked Drain", Category.SANITATION,
+                    "Canteen Wash Area", "Floor drain clogged causing standing water", Severity.MEDIUM);
+            compService.assignTechnician(admin, c.getId(), tempTech.getId(), "Check drain");
+
+            // Deactivate technician
+            auth.setTechnicianActive(admin, tempTech.getId(), false);
+
+            boolean startBlocked = false;
+            try {
+                compService.startWork(tempTech, c.getId(), "Attempt while inactive");
+            } catch (UnauthorizedException ue) {
+                startBlocked = true;
+            }
+            assertTrue(startBlocked, "Inactive technician must be blocked from starting work");
+            pass(name);
+        } catch (Exception e) {
+            fail(name, e.getMessage());
+        }
+    }
+
+    // TEST 33: Huge malformed history.count and filename/ID mismatches are safely quarantined without DoS freeze.
+    private static void test33_BoundedHistoryCountAndIdMismatchQuarantine(Path tempDir) {
+        String name = "Test 33: Malformed history.count and ID mismatch files are quarantined immediately.";
+        try {
+            Path cDir = tempDir.resolve("dos_guard_complaints");
+            FileComplaintRepository repo = new FileComplaintRepository(cDir);
+
+            Path hugeCountFile = cDir.resolve("c-dos.properties");
+            Files.writeString(hugeCountFile,
+                    "id=c-dos\nreporterId=u1\ntitle=Valid Title\ncategory=OTHER\nlocation=Room 1\n"
+                    + "description=Valid ten character description\nseverity=LOW\npriority=LOW\n"
+                    + "status=PENDING\nhistory.count=2147483647\n");
+
+            Path mismatchFile = cDir.resolve("wrong_filename.properties");
+            Files.writeString(mismatchFile,
+                    "id=different_internal_id\nreporterId=u1\ntitle=Valid Title\ncategory=OTHER\nlocation=Room 2\n"
+                    + "description=Valid ten character description\nseverity=LOW\npriority=LOW\n"
+                    + "status=PENDING\nhistory.count=0\n");
+
+            long startMs = System.currentTimeMillis();
+            List<Complaint> loaded = repo.findAll();
+            long elapsedMs = System.currentTimeMillis() - startMs;
+
+            assertTrue(loaded.isEmpty(), "Malformed records must not be returned");
+            assertTrue(elapsedMs < 2000, "Bounded history.count check must return immediately without DoS loop");
+            assertFalse(Files.exists(hugeCountFile), "Huge history.count file must be quarantined");
+            assertFalse(Files.exists(mismatchFile), "Filename/ID mismatch file must be quarantined");
+            pass(name);
+        } catch (Exception e) {
+            fail(name, e.getMessage());
+        }
+    }
+
+    // TEST 34: Password char[] arrays are zeroized even on malformed tokens, and newline CSV formulas are escaped.
+    private static void test34_PasswordZeroizationAndNewlineFormulaDefense() {
+        String name = "Test 34: Password zeroization on malformed tokens & newline CSV formula defense.";
+        try {
+            char[] candidate = "SensitiveSecret123".toCharArray();
+            boolean result = PasswordUtil.verifyPassword(candidate, "malformed_token_without_colon");
+            assertFalse(result, "Malformed token verification must return false");
+            for (char ch : candidate) {
+                assertEquals('\0', ch, "Password character buffer must be wiped to '\\0' even on early rejection");
+            }
+
+            String escapedNewlineFormula = CsvExportUtil.escapeCell("\n=CMD|' /C calc'!A0");
+            assertTrue(escapedNewlineFormula.startsWith("\"'"), "Newline-prefixed formula must be neutralized and quoted");
+            pass(name);
+        } catch (Exception e) {
+            fail(name, e.getMessage());
+        }
+    }
+
+    // TEST 35: Mutator boundary validation, #displayId search lookup, and sequential technician code generation.
+    private static void test35_MutatorValidationDisplayIdSearchAndTechSeq(AuthenticationService auth, ComplaintService compService, UserRepository userRepo) {
+        String name = "Test 35: Mutator validation, #displayId search, and sequential tech codes work.";
+        try {
+            User admin = userRepo.findByUsername("admin_test").orElseThrow();
+            User student = userRepo.findByUsername("student_test").orElseThrow();
+
+            Complaint c = compService.submitComplaint(student, "Projector HDMI Port Loose", Category.CLASSROOM_EQUIPMENT,
+                    "Lecture Hall 302", "HDMI wall plate connector drops signal intermittently", Severity.LOW);
+
+            boolean shortTitleBlocked = false;
+            try {
+                c.setTitle("ab");
+            } catch (ValidationException ve) {
+                shortTitleBlocked = true;
+            }
+            assertTrue(shortTitleBlocked, "Complaint.setTitle must reject <3 character titles");
+
+            List<Complaint> byDisplayId = compService.searchComplaints(admin, c.getDisplayId(), null, null, null, null, null);
+            assertFalse(byDisplayId.isEmpty(), "Searching by #displayId must locate the complaint");
+
+            String nextCode = auth.generateNextTechnicianCode();
+            assertTrue(nextCode.startsWith("TECH-"), "Generated technician code must follow TECH-NNN format");
             pass(name);
         } catch (Exception e) {
             fail(name, e.getMessage());

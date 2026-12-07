@@ -58,7 +58,11 @@ public class FileUserRepository implements UserRepository {
             }
             try {
                 Properties props = FileStorageUtil.loadProperties(file);
-                return Optional.ofNullable(mapPropertiesToUser(props));
+                User user = mapPropertiesToUser(props);
+                if (user != null && !id.equals(user.getId())) {
+                    throw new IllegalArgumentException("User ID mismatch inside " + file.getFileName());
+                }
+                return Optional.ofNullable(user);
             } catch (Exception e) {
                 String msg = "Corrupted user record for id=" + id + ": " + e.getMessage();
                 System.err.println("[CampusFix] Warning: " + msg);
@@ -76,9 +80,15 @@ public class FileUserRepository implements UserRepository {
             List<Path> files = FileStorageUtil.listPropertiesFiles(storageDir);
             for (Path file : files) {
                 try {
+                    String fileName = file.getFileName().toString();
+                    String expectedId = fileName.substring(0, fileName.length() - ".properties".length());
                     Properties props = FileStorageUtil.loadProperties(file);
                     User user = mapPropertiesToUser(props);
                     if (user != null) {
+                        if (!expectedId.equals(user.getId())) {
+                            throw new IllegalArgumentException("User ID '" + user.getId()
+                                    + "' does not match filename '" + fileName + "'");
+                        }
                         users.add(user);
                     }
                 } catch (Exception e) {

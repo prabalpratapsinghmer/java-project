@@ -25,6 +25,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Modern styled JTable featuring crisp headers, alternating row shading, direct-painted
@@ -34,6 +35,23 @@ import java.util.List;
 public class ModernTable extends JTable {
     private static final long serialVersionUID = 1L;
     private static final Color ROW_ALT = new Color(0xF8, 0xFA, 0xFC);
+
+    /**
+     * Compact table cell representation for UUID-backed identifiers: renders a readable
+     * short code (e.g. "#BB4F28") in monospace while preserving the full UUID in tooltips.
+     */
+    public record IdBadgeValue(String displayId, String fullId) implements Comparable<IdBadgeValue> {
+        @Override
+        public String toString() {
+            return displayId == null ? "" : displayId;
+        }
+
+        @Override
+        public int compareTo(IdBadgeValue other) {
+            if (other == null) return 1;
+            return this.toString().compareToIgnoreCase(other.toString());
+        }
+    }
 
     public ModernTable(TableModel model) {
         super(model);
@@ -73,6 +91,7 @@ public class ModernTable extends JTable {
         setDefaultRenderer(ComplaintStatus.class, new DirectPillBadgeRenderer());
         setDefaultRenderer(Priority.class, new DirectPillBadgeRenderer());
         setDefaultRenderer(Severity.class, new DirectPillBadgeRenderer());
+        setDefaultRenderer(IdBadgeValue.class, new IdBadgeCellRenderer());
         setDefaultRenderer(Object.class, new ModernDefaultCellRenderer());
         setDefaultRenderer(String.class, new ModernDefaultCellRenderer());
         setDefaultRenderer(Long.class, new NumericCellRenderer());
@@ -128,7 +147,7 @@ public class ModernTable extends JTable {
             setHorizontalAlignment(JLabel.LEFT);
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER_CARD),
-                    BorderFactory.createEmptyBorder(0, 12, 0, 12)
+                    BorderFactory.createEmptyBorder(0, UITheme.s(10), 0, UITheme.s(10))
             ));
 
             String label = value == null ? "" : value.toString();
@@ -164,7 +183,7 @@ public class ModernTable extends JTable {
                                                        int row, int column) {
             super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
             setFont(UITheme.FONT_REGULAR);
-            setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+            setBorder(BorderFactory.createEmptyBorder(0, UITheme.s(10), 0, UITheme.s(10)));
             setOpaque(true);
             if (isSelected) {
                 setBackground(table.getSelectionBackground());
@@ -173,10 +192,32 @@ public class ModernTable extends JTable {
                 setBackground(row % 2 == 0 ? Color.WHITE : ROW_ALT);
                 setForeground(UITheme.TEXT_PRIMARY);
             }
+            if (value instanceof IdBadgeValue idVal) {
+                setFont(UITheme.FONT_MONO);
+                setForeground(isSelected ? UITheme.PRIMARY : UITheme.TEXT_SECONDARY);
+                setText(idVal.displayId());
+                setToolTipText("Full ID: " + idVal.fullId());
+                return this;
+            }
             String text = value == null ? "" : value.toString();
             setText(text);
             setToolTipText(text.isEmpty() ? null : text);
             return this;
+        }
+    }
+
+    /**
+     * Monospace renderer for concise reference IDs with full UUID hover tooltip.
+     */
+    @SuppressWarnings("serial")
+    private static class IdBadgeCellRenderer extends ModernDefaultCellRenderer {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSelected, boolean hasFocus,
+                                                       int row, int column) {
+            return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
         }
     }
 
@@ -246,9 +287,11 @@ public class ModernTable extends JTable {
             if (!badgeText.isEmpty()) {
                 g2.setFont(UITheme.FONT_BADGE);
                 FontMetrics fm = g2.getFontMetrics();
-                int pillW = Math.min(getWidth() - UITheme.s(14), Math.max(UITheme.s(66), fm.stringWidth(badgeText) + UITheme.s(22)));
+                int padX = UITheme.s(8);
+                int desiredW = Math.max(UITheme.s(66), fm.stringWidth(badgeText) + UITheme.s(22));
+                int pillW = Math.min(Math.max(0, getWidth() - padX * 2), desiredW);
                 int pillH = UITheme.s(26);
-                int x = UITheme.s(10);
+                int x = padX;
                 int y = (getHeight() - pillH) / 2;
                 PillBadge.paintPill(g2, x, y, pillW, pillH, badgeText,
                         badgeColors.bg(), badgeColors.fg(), badgeColors.border(), UITheme.FONT_BADGE);
@@ -276,7 +319,7 @@ public class ModernTable extends JTable {
             setBackground(isSelected ? table.getSelectionBackground() : (row % 2 == 0 ? Color.WHITE : ROW_ALT));
             tagText = value == null ? "" : value.toString();
 
-            String lower = tagText.toLowerCase();
+            String lower = tagText.toLowerCase(Locale.ROOT);
             if (lower.startsWith("overdue") || lower.equals("inactive")) {
                 colors = new PillBadge.BadgeColors(UITheme.BADGE_CRITICAL_BG, UITheme.BADGE_CRITICAL_FG, UITheme.BADGE_CRITICAL_BORDER);
             } else if (lower.equals("active") || lower.equals("resolved") || lower.equals("on track")) {
@@ -297,9 +340,11 @@ public class ModernTable extends JTable {
             if (!tagText.isEmpty()) {
                 g2.setFont(UITheme.FONT_BADGE);
                 FontMetrics fm = g2.getFontMetrics();
-                int pillW = Math.min(getWidth() - 16, Math.max(64, fm.stringWidth(tagText) + 18));
-                int pillH = 24;
-                int x = 10;
+                int padX = UITheme.s(8);
+                int desiredW = Math.max(UITheme.s(66), fm.stringWidth(tagText) + UITheme.s(20));
+                int pillW = Math.min(Math.max(0, getWidth() - padX * 2), desiredW);
+                int pillH = UITheme.s(25);
+                int x = padX;
                 int y = (getHeight() - pillH) / 2;
                 PillBadge.paintPill(g2, x, y, pillW, pillH, tagText,
                         colors.bg(), colors.fg(), colors.border(), UITheme.FONT_BADGE);

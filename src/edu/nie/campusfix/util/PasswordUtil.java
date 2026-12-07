@@ -60,16 +60,16 @@ public final class PasswordUtil {
      * @return {@code true} if password matches, {@code false} otherwise
      */
     public static boolean verifyPassword(char[] password, String storedToken) {
-        if (password == null || storedToken == null || !storedToken.contains(":")) {
-            return false;
-        }
-
-        String[] parts = storedToken.split(":");
-        if (parts.length != 2) {
-            return false;
-        }
-
         try {
+            if (password == null || storedToken == null || !storedToken.contains(":")) {
+                return false;
+            }
+
+            String[] parts = storedToken.split(":");
+            if (parts.length != 2) {
+                return false;
+            }
+
             byte[] salt = HexFormat.of().parseHex(parts[0]);
             byte[] expectedHash = HexFormat.of().parseHex(parts[1]);
             byte[] actualHash = pbkdf2(password, salt, ITERATIONS, KEY_LENGTH_BITS);
@@ -78,17 +78,21 @@ public final class PasswordUtil {
         } catch (IllegalArgumentException e) {
             return false;
         } finally {
-            Arrays.fill(password, '\0');
+            if (password != null) {
+                Arrays.fill(password, '\0');
+            }
         }
     }
 
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations, int keyLengthBits) {
+        PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keyLengthBits);
         try {
-            PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keyLengthBits);
             SecretKeyFactory factory = SecretKeyFactory.getInstance(ALGORITHM);
             return factory.generateSecret(spec).getEncoded();
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw new CampusFixException("Cryptographic algorithm unavailable: " + ALGORITHM, e);
+        } finally {
+            spec.clearPassword();
         }
     }
 }

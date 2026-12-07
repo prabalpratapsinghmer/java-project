@@ -93,7 +93,7 @@ CampusFix solves these challenges by providing automated categorization, determi
 | **Security** | `javax.crypto` & `java.security` | PBKDF2 password hashing & salts |
 | **Collections** | Java Collections Framework | In-memory query filtering and aggregation |
 | **Time API** | `java.time` (Instant, Duration) | Precision timestamps and SLA tracking |
-| **Testing** | Standalone Java Test Harness | 30 automated unit and integration tests |
+| **Testing** | Standalone Java Test Harness | 35 automated unit and integration tests |
 
 ---
 
@@ -211,7 +211,7 @@ src/edu/nie/campusfix/
 │   ├── PasswordUtil.java              # PBKDF2WithHmacSHA256 password hashing & memory wiping
 │   └── ValidationUtil.java            # Domain input, ID, and length boundary validators
 └── tests/
-    ├── TestRunner.java                # Standalone test suite executing 30 isolated test cases
+    ├── TestRunner.java                # Standalone test suite executing 35 isolated test cases
     └── VerificationProof.java         # Offscreen Swing visual verification & screenshot renderer
 ```
 
@@ -243,12 +243,17 @@ mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name "*.java")
 ```
 
-### Windows (Command Prompt / PowerShell)
+### Windows (One-Go Build, Test & Deployment)
+All Windows scripts safely handle folder paths containing spaces (such as `D:\java project`):
 ```cmd
-mkdir out
-dir /s /b src\*.java > sources.txt
-javac -encoding UTF-8 -d out @sources.txt
-del sources.txt
+REM Compile only:
+compile.bat
+
+REM Compile + Run all 35 automated tests:
+test.bat
+
+REM Build all release artifacts in one command (JAR + Portable ZIP + Standalone CampusFix.exe):
+deploy.bat
 ```
 
 ---
@@ -264,7 +269,9 @@ java -cp out edu.nie.campusfix.Main
 
 #### Windows
 ```cmd
-java -cp out edu.nie.campusfix.Main
+run.bat
+REM Or launch the standalone native executable built by deploy.bat (no Java install required on target PC):
+dist\CampusFix\CampusFix.exe
 ```
 
 ### Launching in Headless / CLI Verification Mode
@@ -352,10 +359,14 @@ CampusFix uses local, zero-dependency file persistence:
 ---
 
 ## 18. Testing Instructions
-CampusFix includes an automated test runner (`TestRunner.java`) executing 30 isolated verification tests.
+CampusFix includes an automated test runner (`TestRunner.java`) executing 35 isolated verification tests.
 
 Run the test suite:
 ```bash
+# Windows:
+test.bat
+
+# Linux / macOS:
 ./compile.sh
 java -cp out edu.nie.campusfix.tests.TestRunner
 ```
@@ -363,40 +374,13 @@ java -cp out edu.nie.campusfix.tests.TestRunner
 Expected output:
 ```
 ==================================================
-Running CampusFix Test Suite (30 Tests)
+Running CampusFix Test Suite (35 Tests)
 ==================================================
 [PASS] Test 01: Initial administrator setup works.
-[PASS] Test 02: Student account registration works.
-[PASS] Test 03: Invalid registration input is rejected.
-[PASS] Test 04: Correct login credentials are accepted.
-[PASS] Test 05: Incorrect credentials are rejected.
-[PASS] Test 06: Student complaint creation works.
-[PASS] Test 07: Unique complaint IDs are generated.
-[PASS] Test 08: Priority calculation is correct.
-[PASS] Test 09: Duplicate complaint warnings are generated correctly.
-[PASS] Test 10: Different locations do not cause false duplicate matches.
-[PASS] Test 11: Administrator can assign technicians.
-[PASS] Test 12: Student cannot assign technicians.
-[PASS] Test 13: Technician can view assigned complaints.
-[PASS] Test 14: Technician cannot modify unrelated complaints.
-[PASS] Test 15: Valid status transitions succeed.
-[PASS] Test 16: Invalid status transitions fail safely.
-[PASS] Test 17: Resolution notes are saved.
-[PASS] Test 18: Complaint history is recorded correctly.
-[PASS] Test 19: Overdue classification is correct.
-[PASS] Test 20: Dashboard totals are calculated correctly.
-[PASS] Test 21: Complaint searches and filters work.
-[PASS] Test 22: CSV report export works.
-[PASS] Test 23: Application data survives restart/reload.
-[PASS] Test 24: Corrupted data is reported safely.
-[PASS] Test 25: Application handles an empty complaint database.
-[PASS] Test 26: Administrator privileges cannot be obtained through public registration.
-[PASS] Test 27: All priority combinations produce the expected result.
-[PASS] Test 28: User and complaint records cannot be accidentally overwritten.
-[PASS] Test 29: All generated Java classes compile successfully.
-[PASS] Test 30: A complete complaint workflow can be executed from creation to resolution.
+...
+[PASS] Test 35: Mutator validation, #displayId search, and sequential tech codes work.
 ==================================================
-RESULTS: 30 / 30 Passed (0 Failed)
+RESULTS: 35 / 35 Passed (0 Failed)
 ==================================================
 ```
 
@@ -414,11 +398,12 @@ RESULTS: 30 / 30 Passed (0 Failed)
 
 ---
 
-## 20. Team Member Responsibilities
+## 20. Team Member Responsibilities (4-Member Presentation Structure)
+See [**`CampusFix_Team_Presentation_Guide.pdf`**](CampusFix_Team_Presentation_Guide.pdf) for the complete teacher presentation script and viva Q&A guide.
+
 | Team Member | Functional Domain | Primary Source Modules | Evaluation Focus Areas |
 |---|---|---|---|
-| **Member 1** | **User Management & Security** | `User.java`, `StudentUser.java`, `AdminUser.java`, `TechnicianUser.java`, `AuthenticationService.java`, `PasswordUtil.java` | Inheritance hierarchy, polymorphic permission checks, PBKDF2 cryptography, salt generation. |
-| **Member 2** | **Complaint Aggregate & Validation** | `Complaint.java`, `ComplaintHistoryEntry.java`, `ValidationUtil.java`, `FileStorageUtil.java` | Domain encapsulation, unmodifiable collections, boundary validators, atomic file writes. |
-| **Member 3** | **Priority & Duplicate Detection** | `PriorityService.java`, `DuplicateDetectionService.java`, `Category.java`, `Priority.java` | Deterministic priority formula, location string normalization, 7-day rolling window query. |
-| **Member 4** | **Lifecycle & Work Order Tracking** | `AssignmentService.java`, `ComplaintService.java`, `ComplaintStatus.java`, `AuditActionType.java` | Status state machine transitions, role authorization in service layer, SLA overdue tracking. |
-| **Member 5** | **UI Architecture & Reporting** | `UITheme.java`, `MainFrame.java`, `ModernTable.java`, `ReportService.java`, `CsvExportUtil.java`, `TestRunner.java` | Custom Swing design tokens, cell renderers, formula injection defense, automated test harness. |
+| **Member 1** | **Architecture, User Hierarchy & Cryptographic Security** | `Main.java`, `User.java`, `StudentUser.java`, `AdminUser.java`, `TechnicianUser.java`, `AuthenticationService.java`, `PasswordUtil.java`, `LoginFrame.java` | 4-layer architecture, OOP inheritance & polymorphic role permissions, salted PBKDF2-SHA256 hashing, constant-time login & memory wiping. |
+| **Member 2** | **Domain Encapsulation, Atomic Storage & Smart Engines** | `Complaint.java`, `ComplaintHistoryEntry.java`, `FileStorageUtil.java`, `FileUserRepository.java`, `FileComplaintRepository.java`, `PriorityService.java`, `DuplicateDetectionService.java` | Encapsulation & immutable audit trail, generic repositories, atomic `.tmp` writes & `.corrupt` quarantine, deterministic priority scoring, 7-day duplicate detection. |
+| **Member 3** | **Lifecycle State Machine, RBAC Dispatch & SLA Overdue Tracking** | `ComplaintStatus.java`, `AssignmentService.java`, `ComplaintService.java`, `ValidationUtil.java`, `AssignTechnicianDialog.java`, `ResolveComplaintDialog.java`, `ComplaintDetailDialog.java` | Strict 4-stage lifecycle transitions (`PENDING` → `ASSIGNED` → `IN_PROGRESS` → `RESOLVED`), service-layer RBAC authorization, workload-balanced dispatch, SLA overdue calculation. |
+| **Member 4** | **Modern Swing UI, Analytics, CSV Security, Testing & Deployment** | `UITheme.java`, `MainFrame.java`, `ModernTable.java`, `PillBadge.java`, `AdminDashboardPanel.java`, `ReportService.java`, `CsvExportUtil.java`, `TestRunner.java`, `deploy.bat` | Design-token Swing UI & direct-painted renderers, `SwingWorker` EDT concurrency, 6 live analytics reports, RFC-4180 CSV formula-injection defense, 35-test harness & native packaging. |

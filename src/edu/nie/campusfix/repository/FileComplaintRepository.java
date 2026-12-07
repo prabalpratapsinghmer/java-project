@@ -59,7 +59,11 @@ public class FileComplaintRepository implements ComplaintRepository {
             }
             try {
                 Properties props = FileStorageUtil.loadProperties(file);
-                return Optional.ofNullable(mapPropertiesToComplaint(props));
+                Complaint complaint = mapPropertiesToComplaint(props);
+                if (complaint != null && !id.equals(complaint.getId())) {
+                    throw new IllegalArgumentException("Complaint ID mismatch inside " + file.getFileName());
+                }
+                return Optional.ofNullable(complaint);
             } catch (Exception e) {
                 String msg = "Corrupted complaint record for id=" + id + ": " + e.getMessage();
                 System.err.println("[CampusFix] Warning: " + msg);
@@ -77,9 +81,15 @@ public class FileComplaintRepository implements ComplaintRepository {
             List<Path> files = FileStorageUtil.listPropertiesFiles(storageDir);
             for (Path file : files) {
                 try {
+                    String fileName = file.getFileName().toString();
+                    String expectedId = fileName.substring(0, fileName.length() - ".properties".length());
                     Properties props = FileStorageUtil.loadProperties(file);
                     Complaint complaint = mapPropertiesToComplaint(props);
                     if (complaint != null) {
+                        if (!expectedId.equals(complaint.getId())) {
+                            throw new IllegalArgumentException("Complaint ID '" + complaint.getId()
+                                    + "' does not match filename '" + fileName + "'");
+                        }
                         complaints.add(complaint);
                     }
                 } catch (Exception e) {
@@ -272,6 +282,9 @@ public class FileComplaintRepository implements ComplaintRepository {
         List<ComplaintHistoryEntry> historyList = new ArrayList<>();
         String countStr = p.getProperty("history.count", "0");
         int count = Integer.parseInt(countStr);
+        if (count < 0 || count > 10_000) {
+            throw new IllegalArgumentException("Invalid audit history count in complaint properties: " + count);
+        }
         for (int i = 0; i < count; i++) {
             String prefix = "history." + i + ".";
             String hId = p.getProperty(prefix + "id");
@@ -281,7 +294,7 @@ public class FileComplaintRepository implements ComplaintRepository {
             String hActionStr = p.getProperty(prefix + "action");
             String hNotes = p.getProperty(prefix + "notes", "");
 
-            if (hId != null && hActionStr != null) {
+            if (hId != null && hActionStr != null && hActorId != null) {
                 Instant hTimestamp = hTimestampStr != null ? Instant.parse(hTimestampStr) : Instant.now();
                 AuditActionType hAction = AuditActionType.valueOf(hActionStr);
                 historyList.add(new ComplaintHistoryEntry(hId, hTimestamp, hActorId, hActorName, hAction, hNotes));

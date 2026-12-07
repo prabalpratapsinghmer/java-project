@@ -21,7 +21,9 @@ import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Toolkit;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -76,17 +78,20 @@ public class MainFrame extends JFrame {
     }
 
     private JPanel createHeaderPanel() {
-        JPanel header = new JPanel(new BorderLayout());
+        JPanel header = new JPanel(new BorderLayout(UITheme.s(16), 0));
         header.setBackground(Color.WHITE);
-        header.setPreferredSize(new Dimension(getWidth(), 62));
+        header.setPreferredSize(new Dimension(getWidth(), UITheme.s(64)));
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER_CARD),
-                BorderFactory.createEmptyBorder(10, 22, 10, 22)
+                BorderFactory.createEmptyBorder(UITheme.s(8), UITheme.s(22), UITheme.s(8), UITheme.s(22))
         ));
 
-        // Left: Brand + current section breadcrumb
-        JPanel brandBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        // Left: Brand + current section breadcrumb (vertically centered without FlowLayout vgap clipping)
+        JPanel brandBox = new JPanel(new GridBagLayout());
         brandBox.setOpaque(false);
+        GridBagConstraints lgbc = new GridBagConstraints();
+        lgbc.gridy = 0;
+        lgbc.anchor = GridBagConstraints.CENTER;
 
         JLabel brandLbl = new JLabel("CampusFix");
         brandLbl.setFont(UITheme.FONT_TITLE);
@@ -99,14 +104,22 @@ public class MainFrame extends JFrame {
         headerContextLabel.setFont(UITheme.FONT_BOLD);
         headerContextLabel.setForeground(UITheme.TEXT_SECONDARY);
 
-        brandBox.add(brandLbl);
-        brandBox.add(sep);
-        brandBox.add(headerContextLabel);
+        lgbc.gridx = 0;
+        lgbc.insets = new Insets(0, 0, 0, UITheme.s(10));
+        brandBox.add(brandLbl, lgbc);
+        lgbc.gridx = 1;
+        brandBox.add(sep, lgbc);
+        lgbc.gridx = 2;
+        lgbc.insets = new Insets(0, 0, 0, 0);
+        brandBox.add(headerContextLabel, lgbc);
         header.add(brandBox, BorderLayout.WEST);
 
-        // Right: User profile + Role badge + Sign Out
-        JPanel userBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+        // Right: User profile + Role badge + compact Sign Out (zero bottom border clipping)
+        JPanel userBox = new JPanel(new GridBagLayout());
         userBox.setOpaque(false);
+        GridBagConstraints rgbc = new GridBagConstraints();
+        rgbc.gridy = 0;
+        rgbc.anchor = GridBagConstraints.CENTER;
 
         JLabel userLbl = new JLabel(currentUser.getFullName());
         userLbl.setFont(UITheme.FONT_BOLD);
@@ -114,13 +127,18 @@ public class MainFrame extends JFrame {
 
         PillBadge roleBadge = PillBadge.createForRole(currentUser.getRole());
 
-        ModernButton signOutBtn = new ModernButton("Sign Out", ModernButton.Style.SECONDARY);
+        ModernButton signOutBtn = new ModernButton("Sign Out", ModernButton.Style.SECONDARY, true);
         signOutBtn.addActionListener(e -> handleSignOut());
 
-        userBox.add(userLbl);
-        userBox.add(roleBadge);
-        userBox.add(Box.createHorizontalStrut(4));
-        userBox.add(signOutBtn);
+        rgbc.gridx = 0;
+        rgbc.insets = new Insets(0, 0, 0, UITheme.s(10));
+        userBox.add(userLbl, rgbc);
+        rgbc.gridx = 1;
+        rgbc.insets = new Insets(0, 0, 0, UITheme.s(12));
+        userBox.add(roleBadge, rgbc);
+        rgbc.gridx = 2;
+        rgbc.insets = new Insets(0, 0, 0, 0);
+        userBox.add(signOutBtn, rgbc);
         header.add(userBox, BorderLayout.EAST);
 
         return header;
@@ -131,24 +149,24 @@ public class MainFrame extends JFrame {
         sidebar.setBackground(UITheme.SIDEBAR_BG);
         sidebar.setPreferredSize(new Dimension(UITheme.s(252), getHeight()));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(20, 14, 20, 14));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(UITheme.s(20), UITheme.s(14), UITheme.s(20), UITheme.s(14)));
 
         JLabel navTitle = new JLabel("WORKSPACE");
         navTitle.setFont(UITheme.FONT_BADGE);
         navTitle.setForeground(UITheme.SIDEBAR_MUTED);
-        navTitle.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
+        navTitle.setBorder(BorderFactory.createEmptyBorder(0, UITheme.s(8), 0, 0));
         navTitle.setAlignmentX(LEFT_ALIGNMENT);
         sidebar.add(navTitle);
-        sidebar.add(Box.createVerticalStrut(12));
+        sidebar.add(Box.createVerticalStrut(UITheme.s(12)));
 
         if (currentUser.getRole() == Role.STUDENT) {
             addNavButton(sidebar, StudentDashboardPanel.VIEW_DASHBOARD, "Dashboard", () -> switchStudentView(StudentDashboardPanel.VIEW_DASHBOARD, "Student Dashboard"));
             addNavButton(sidebar, StudentDashboardPanel.VIEW_MY_COMPLAINTS, "My Complaints", () -> switchStudentView(StudentDashboardPanel.VIEW_MY_COMPLAINTS, "My Complaints"));
 
-            sidebar.add(Box.createVerticalStrut(10));
+            sidebar.add(Box.createVerticalStrut(UITheme.s(10)));
             ModernButton newCompBtn = new ModernButton("+ New Complaint", ModernButton.Style.PRIMARY);
             newCompBtn.setAlignmentX(LEFT_ALIGNMENT);
-            newCompBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+            newCompBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(42)));
             newCompBtn.addActionListener(e -> {
                 if (studentDashboard != null) {
                     studentDashboard.openNewComplaintDialog();
@@ -178,21 +196,23 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalGlue());
 
         // Account footer card in sidebar
-        JPanel footerCard = new JPanel(new BorderLayout(0, 4));
+        JPanel footerCard = new JPanel(new BorderLayout(0, UITheme.s(4)));
         footerCard.setBackground(UITheme.SIDEBAR_HOVER);
         footerCard.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UITheme.SIDEBAR_BORDER, 1),
-                BorderFactory.createEmptyBorder(10, 12, 10, 12)
+                BorderFactory.createEmptyBorder(UITheme.s(10), UITheme.s(12), UITheme.s(10), UITheme.s(12))
         ));
         footerCard.setAlignmentX(LEFT_ALIGNMENT);
-        footerCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        footerCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(108)));
 
         JLabel signedInAs = new JLabel("SIGNED IN AS @" + currentUser.getUsername());
         signedInAs.setFont(UITheme.FONT_BADGE);
         signedInAs.setForeground(new Color(0xA5, 0xB4, 0xFC));
 
-        JLabel roleDesc = new JLabel("<html><body style='width: 175px; color: #CBD5E1; font-size: 11px;'>"
-                + currentUser.getRoleDescription() + "</body></html>");
+        JLabel roleDesc = new JLabel("<html><div style='width: " + UITheme.s(150) + "px;'>"
+                + currentUser.getRoleDescription() + "</div></html>");
+        roleDesc.setFont(UITheme.FONT_SMALL);
+        roleDesc.setForeground(UITheme.SIDEBAR_TEXT);
 
         footerCard.add(signedInAs, BorderLayout.NORTH);
         footerCard.add(roleDesc, BorderLayout.CENTER);

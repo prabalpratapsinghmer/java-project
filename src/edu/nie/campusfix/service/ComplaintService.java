@@ -15,6 +15,7 @@ import edu.nie.campusfix.util.ValidationUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -104,6 +105,9 @@ public class ComplaintService {
         if (!isAssignedTech && !isAdmin) {
             throw new UnauthorizedException("Only the assigned technician or an administrator can start work on this complaint.");
         }
+        if (isAssignedTech) {
+            assignmentService.ensureTechnicianActorIsActive(actor);
+        }
 
         complaint.startWork(actor, note);
         return complaintRepository.save(complaint);
@@ -126,6 +130,9 @@ public class ComplaintService {
 
         if (!isAssignedTech && !isAdmin) {
             throw new UnauthorizedException("Only the assigned technician or an administrator can resolve this complaint.");
+        }
+        if (isAssignedTech) {
+            assignmentService.ensureTechnicianActorIsActive(actor);
         }
 
         complaint.resolve(actor, resolutionNotes);
@@ -235,7 +242,7 @@ public class ComplaintService {
         List<Complaint> scope = getComplaintsForUser(viewer);
         List<Complaint> filtered = new ArrayList<>();
 
-        String q = query != null ? query.trim().toLowerCase() : "";
+        String q = query != null ? query.trim().toLowerCase(Locale.ROOT) : "";
         String techFilter = assignedTechnicianId != null ? assignedTechnicianId.trim() : "";
 
         for (Complaint c : scope) {
@@ -261,14 +268,15 @@ public class ComplaintService {
                 continue;
             }
             if (!q.isEmpty()) {
-                boolean matches = c.getTitle().toLowerCase().contains(q)
-                        || c.getLocation().toLowerCase().contains(q)
-                        || c.getId().toLowerCase().contains(q)
-                        || c.getCategory().getDisplayName().toLowerCase().contains(q)
-                        || c.getStatus().getDisplayName().toLowerCase().contains(q)
-                        || c.getDescription().toLowerCase().contains(q)
-                        || c.getReporterName().toLowerCase().contains(q)
-                        || c.getAssignedTechnicianName().toLowerCase().contains(q);
+                boolean matches = c.getTitle().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getLocation().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getId().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getDisplayId().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getCategory().getDisplayName().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getStatus().getDisplayName().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getDescription().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getReporterName().toLowerCase(Locale.ROOT).contains(q)
+                        || c.getAssignedTechnicianName().toLowerCase(Locale.ROOT).contains(q);
                 if (!matches) {
                     continue;
                 }

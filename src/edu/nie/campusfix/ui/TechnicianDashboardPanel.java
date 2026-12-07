@@ -109,6 +109,7 @@ public class TechnicianDashboardPanel extends JPanel {
         urgentModel = new DefaultTableModel(urgentCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -116,6 +117,13 @@ public class TechnicianDashboardPanel extends JPanel {
         };
         urgentTable = new ModernTable(urgentModel);
         urgentTable.enableDefaultSorting();
+        urgentTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(84));
+        urgentTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(195));
+        urgentTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(135));
+        urgentTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(145));
+        urgentTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(100));
+        urgentTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(125));
+        urgentTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(88));
         urgentTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -130,6 +138,7 @@ public class TechnicianDashboardPanel extends JPanel {
         tableModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -137,14 +146,19 @@ public class TechnicianDashboardPanel extends JPanel {
         };
         complaintsTable = new ModernTable(tableModel);
         complaintsTable.enableDefaultSorting();
-        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(85));
-        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(190));
-        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(135));
-        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(145));
-        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(100));
-        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(110));
-        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(95));
-        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(140));
+        complaintsTable.getColumnModel().getColumn(0).setMinWidth(UITheme.s(86));
+        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(88));
+        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(182));
+        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(124));
+        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(135));
+        complaintsTable.getColumnModel().getColumn(4).setMinWidth(UITheme.s(90));
+        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(94));
+        complaintsTable.getColumnModel().getColumn(5).setMinWidth(UITheme.s(114));
+        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(118));
+        complaintsTable.getColumnModel().getColumn(6).setMinWidth(UITheme.s(74));
+        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(78));
+        complaintsTable.getColumnModel().getColumn(7).setMinWidth(UITheme.s(146));
+        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(150));
 
         complaintsTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -182,12 +196,12 @@ public class TechnicianDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        JPanel headerRow = new JPanel(new BorderLayout());
+        JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
         headerRow.add(UITheme.createPageHeader(
                 "Technician Dashboard",
                 techUser.getRoleDescription() + " — Monitor assigned tasks and update repair progress."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
         ModernButton openQueueBtn = new ModernButton("Open Assigned Tasks Queue", ModernButton.Style.PRIMARY);
         openQueueBtn.addActionListener(e -> {
@@ -221,10 +235,16 @@ public class TechnicianDashboardPanel extends JPanel {
 
         JPanel activeCard = UITheme.createCardPanel(16, 18);
         activeCard.setLayout(new BorderLayout(0, 10));
+        JPanel activeTop = new JPanel(new BorderLayout());
+        activeTop.setOpaque(false);
         JLabel activeTitle = new JLabel("Active Assigned Work Orders");
         activeTitle.setFont(UITheme.FONT_SUBTITLE);
         activeTitle.setForeground(UITheme.TEXT_PRIMARY);
-        activeCard.add(activeTitle, BorderLayout.NORTH);
+        ModernButton quickViewBtn = new ModernButton("View Details", ModernButton.Style.SECONDARY, true);
+        quickViewBtn.addActionListener(e -> openDetailsFor(urgentTable, activeTasksList));
+        activeTop.add(activeTitle, BorderLayout.WEST);
+        activeTop.add(quickViewBtn, BorderLayout.EAST);
+        activeCard.add(activeTop, BorderLayout.NORTH);
 
         JScrollPane urgentScroll = new JScrollPane(urgentTable);
         UITheme.styleScrollPane(urgentScroll);
@@ -314,11 +334,11 @@ public class TechnicianDashboardPanel extends JPanel {
         filterRow.add(statusFilter);
         filterRow.add(resetBtn);
 
-        JPanel actionRow = new JPanel(new BorderLayout());
+        JPanel actionRow = new JPanel(new BorderLayout(UITheme.s(12), 0));
         actionRow.setOpaque(false);
         countLabel.setFont(UITheme.FONT_SMALL);
         countLabel.setForeground(UITheme.TEXT_MUTED);
-        actionRow.add(countLabel, BorderLayout.WEST);
+        actionRow.add(countLabel, BorderLayout.CENTER);
 
         JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightBox.setOpaque(false);
@@ -390,7 +410,7 @@ public class TechnicianDashboardPanel extends JPanel {
         urgentModel.setRowCount(0);
         for (Complaint c : activeTasksList) {
             urgentModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -424,7 +444,7 @@ public class TechnicianDashboardPanel extends JPanel {
         tableModel.setRowCount(0);
         for (Complaint c : currentList) {
             tableModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -436,7 +456,7 @@ public class TechnicianDashboardPanel extends JPanel {
         }
 
         countLabel.setText("Showing " + currentList.size() + " assigned task" + (currentList.size() == 1 ? "" : "s")
-                + "  •  Double-click a row for details");
+                + " (double-click row for details)");
         tasksCardLayout.show(tasksHolder, currentList.isEmpty() ? "EMPTY" : "TABLE");
         updateActionButtonStates();
     }
@@ -532,8 +552,7 @@ public class TechnicianDashboardPanel extends JPanel {
         }
     }
 
-    private String shortId(String id) {
-        if (id == null) return "";
-        return id.length() > 8 ? id.substring(0, 8) : id;
+    private ModernTable.IdBadgeValue idBadge(Complaint c) {
+        return new ModernTable.IdBadgeValue(c.getDisplayId(), c.getId());
     }
 }

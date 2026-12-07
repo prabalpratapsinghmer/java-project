@@ -26,53 +26,104 @@ public final class FileStorageUtil {
     }
 
     /**
-     * Determines whether the current working directory is an active CampusFix project or
-     * portable bundle directory (rather than a generic OS directory like $HOME or /opt/campusfix).
+     * Checks real directory writability safely across Linux, macOS, and Windows NTFS drives
+     * (works around JDK Windows ACL false-negatives on Files.isWritable for non-system drives).
      */
-    private static boolean isLocalWorkspaceWritable() {
+    private static boolean isDirectoryActuallyWritable(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return false;
+        }
         try {
-            Path cwd = Path.of(".").toAbsolutePath().normalize();
-            if (!Files.isWritable(cwd)) {
-                return false;
-            }
-            Path dataRoot = cwd.resolve("data");
-            if (Files.isDirectory(dataRoot) && Files.isWritable(dataRoot)) {
+            if (Files.isWritable(dir)) {
                 return true;
             }
-            return Files.exists(cwd.resolve("compile.sh"))
-                    || Files.exists(cwd.resolve("CampusFix-1.0.0.jar"))
-                    || Files.isDirectory(cwd.resolve("src"));
-        } catch (SecurityException e) {
-            System.err.println("[CampusFix] Local workspace check failed, using user home fallback: " + e.getMessage());
+        } catch (SecurityException ignored) {
+            return false;
+        }
+        try {
+            Path probe = Files.createTempFile(dir, ".cf_write_check_", ".tmp");
+            Files.deleteIfExists(probe);
+            return true;
+        } catch (IOException | SecurityException e) {
             return false;
         }
     }
 
     /**
-     * Resolves a writable default data directory: uses local ./data/<subDir> when running
-     * inside a writable project/portable workspace, or falls back to <user.home>/.campusfix/data/<subDir>
-     * when launched from a system-wide installation (such as /opt/campusfix or desktop shortcut).
+     * Checks whether a candidate directory is a writable CampusFix project, portable bundle,
+     * or standalone jpackage application root.
      */
-    public static Path resolveDefaultDataDir(String subDir) {
-        if (isLocalWorkspaceWritable()) {
-            return Path.of("data", subDir);
+    private static boolean isWritableWorkspaceDir(Path dir) {
+        if (dir == null) {
+            return false;
+        }
+        try {
+            Path normalized = dir.toAbsolutePath().normalize();
+            if (!Files.isDirectory(normalized)) {
+                return false;
+            }
+            Path dataRoot = normalized.resolve("data");
+            boolean hasWorkspaceMarker = Files.isDirectory(dataRoot)
+                    || Files.exists(normalized.resolve("compile.sh"))
+                    || Files.exists(normalized.resolve("compile.bat"))
+                    || Files.exists(normalized.resolve("Launch-Windows.bat"))
+                    || Files.exists(normalized.resolve("CampusFix.exe"))
+                    || Files.exists(normalized.resolve("CampusFix-1.0.0.jar"))
+                    || Files.isDirectory(normalized.resolve("src"));
+            if (!hasWorkspaceMarker) {
+                return false;
+            }
+            if (Files.isDirectory(dataRoot)) {
+                return isDirectoryActuallyWritable(dataRoot);
+            }
+            return isDirectoryActuallyWritable(normalized);
+        } catch (SecurityException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Resolves the writable application base directory across IDE, CLI, double-clicked JAR,
+     * portable bundle, jpackage app-image, or read-only system installation (/opt or Program Files).
+     */
+    private static Path resolveWritableBaseDir() {
+        Path cwd = Path.of(".").toAbsolutePath().normalize();
+        if (isWritableWorkspaceDir(cwd)) {
+            return cwd;
+        }
+        try {
+            var codeSource = FileStorageUtil.class.getProtectionDomain().getCodeSource();
+            if (codeSource != null && codeSource.getLocation() != null) {
+                Path codePath = Path.of(codeSource.getLocation().toURI()).toAbsolutePath().normalize();
+                Path parentDir = Files.isDirectory(codePath) ? codePath : codePath.getParent();
+                if (isWritableWorkspaceDir(parentDir)) {
+                    return parentDir;
+                }
+                if (parentDir != null && isWritableWorkspaceDir(parentDir.getParent())) {
+                    return parentDir.getParent();
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall through to user home directory
         }
         String userHome = System.getProperty("user.home", ".");
-        return Path.of(userHome, ".campusfix", "data", subDir);
+        return Path.of(userHome, ".campusfix");
+    }
+
+    /**
+     * Resolves a writable default data directory: uses local ./data/<subDir> when running
+     * inside a writable project/portable workspace, or falls back to <user.home>/.campusfix/data/<subDir>
+     * when launched from a system-wide installation (such as /opt/campusfix or Program Files).
+     */
+    public static Path resolveDefaultDataDir(String subDir) {
+        return resolveWritableBaseDir().resolve("data").resolve(subDir);
     }
 
     /**
      * Resolves a writable default reports directory for CSV exports and guarantees it exists.
      */
     public static Path resolveDefaultReportsDir() {
-        Path dir;
-        if (isLocalWorkspaceWritable()) {
-            dir = Path.of("reports");
-        } else {
-            String userHome = System.getProperty("user.home", ".");
-            dir = Path.of(userHome, ".campusfix", "reports");
-        }
-        return ensureDirectory(dir);
+        return ensureDirectory(resolveWritableBaseDir().resolve("reports"));
     }
 
     /**

@@ -15,7 +15,11 @@ import edu.nie.campusfix.util.ValidationUtil;
 
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -24,6 +28,8 @@ import java.util.UUID;
  * Prevents unauthorized privilege escalation and guarantees secure salted PBKDF2 hashing.
  */
 public class AuthenticationService {
+    private static final String DUMMY_TIMING_TOKEN = PasswordUtil.hashPassword(
+            "CampusFix#TimingGuard!2026".toCharArray());
     private final UserRepository userRepository;
 
     public AuthenticationService(UserRepository userRepository) {
@@ -46,8 +52,13 @@ public class AuthenticationService {
                 throw new AuthenticationException("Username and password are required.");
             }
 
-            User user = userRepository.findByUsername(username.trim())
-                    .orElseThrow(() -> new AuthenticationException("Invalid username or password."));
+            Optional<User> userOpt = userRepository.findByUsername(username.trim());
+            if (userOpt.isEmpty()) {
+                // Constant-time dummy PBKDF2 verification to prevent username enumeration timing attacks
+                PasswordUtil.verifyPassword(password, DUMMY_TIMING_TOKEN);
+                throw new AuthenticationException("Invalid username or password.");
+            }
+            User user = userOpt.get();
 
             if (!PasswordUtil.verifyPassword(password, user.getPasswordHash())) {
                 throw new AuthenticationException("Invalid username or password.");
@@ -176,6 +187,15 @@ public class AuthenticationService {
                 throw new ValidationException("Username '" + username.trim() + "' is already taken.");
             }
 
+            String resolvedTechCode = (techId == null || techId.isBlank())
+                    ? generateNextTechnicianCode()
+                    : techId.trim();
+            for (TechnicianUser existingTech : userRepository.findAllTechnicians()) {
+                if (existingTech.getTechnicianId().equalsIgnoreCase(resolvedTechCode)) {
+                    throw new ValidationException("Technician code '" + resolvedTechCode + "' is already assigned.");
+                }
+            }
+
             String passwordHash = PasswordUtil.hashPassword(password);
             TechnicianUser tech = new TechnicianUser(
                     UUID.randomUUID().toString(),
@@ -184,7 +204,7 @@ public class AuthenticationService {
                     fullName.trim(),
                     email.trim(),
                     phone == null ? "" : phone.trim(),
-                    (techId == null || techId.isBlank()) ? "TECH-" + (System.currentTimeMillis() % 10000) : techId.trim(),
+                    resolvedTechCode,
                     specialization,
                     true,
                     Instant.now()
@@ -220,5 +240,22 @@ public class AuthenticationService {
         tech.setActive(active);
         userRepository.save(tech);
         return tech;
+    }
+
+    /**
+     * Generates the next unused sequential technician identifier (e.g., TECH-101, TECH-102).
+     */
+    public String generateNextTechnicianCode() {
+        Set<String> used = new HashSet<>();
+        for (TechnicianUser t : userRepository.findAllTechnicians()) {
+            if (t.getTechnicianId() != null) {
+                used.add(t.getTechnicianId().trim().toUpperCase(Locale.ROOT));
+            }
+        }
+        int seq = 101;
+        while (used.contains("TECH-" + seq)) {
+            seq++;
+        }
+        return "TECH-" + seq;
     }
 }

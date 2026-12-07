@@ -18,6 +18,7 @@ import edu.nie.campusfix.ui.component.StatCard;
 import edu.nie.campusfix.ui.dialog.AssignTechnicianDialog;
 import edu.nie.campusfix.ui.dialog.ComplaintDetailDialog;
 import edu.nie.campusfix.ui.dialog.NewComplaintDialog;
+import edu.nie.campusfix.ui.dialog.ResolveComplaintDialog;
 import edu.nie.campusfix.ui.theme.UITheme;
 
 import javax.swing.BorderFactory;
@@ -188,11 +189,12 @@ public class AdminDashboardPanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(UITheme.BG_CANVAS);
 
-        // 1. All Complaints Table Model (exact columns specified in idea.md Section 10)
-        String[] compCols = {"Complaint ID", "Title", "Category", "Location", "Priority", "Status", "Assigned Technician", "Submitted Date"};
+        // 1. All Complaints Table Model (clean non-truncating headers + full UUID tooltips)
+        String[] compCols = {"ID", "Title", "Category", "Location", "Priority", "Status", "Technician", "Submitted"};
         complaintsModel = new DefaultTableModel(compCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -200,14 +202,18 @@ public class AdminDashboardPanel extends JPanel {
         };
         complaintsTable = new ModernTable(complaintsModel);
         complaintsTable.enableDefaultSorting();
-        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(95));
-        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(185));
-        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(125));
-        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(130));
-        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(95));
-        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(105));
-        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(125));
-        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(145));
+        complaintsTable.getColumnModel().getColumn(0).setMinWidth(UITheme.s(86));
+        complaintsTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(88));
+        complaintsTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(175));
+        complaintsTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(124));
+        complaintsTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(132));
+        complaintsTable.getColumnModel().getColumn(4).setMinWidth(UITheme.s(90));
+        complaintsTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(94));
+        complaintsTable.getColumnModel().getColumn(5).setMinWidth(UITheme.s(114));
+        complaintsTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(118));
+        complaintsTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(118));
+        complaintsTable.getColumnModel().getColumn(7).setMinWidth(UITheme.s(146));
+        complaintsTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(150));
         complaintsTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -218,10 +224,11 @@ public class AdminDashboardPanel extends JPanel {
         });
 
         // 2. Duplicates Table Model
-        String[] dupCols = {"Cluster", "Category", "Location", "Complaint ID", "Title", "Priority", "Status", "Submitted"};
+        String[] dupCols = {"Cluster", "Category", "Location", "ID", "Title", "Priority", "Status", "Submitted"};
         duplicatesModel = new DefaultTableModel(dupCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 3) return ModernTable.IdBadgeValue.class;
                 if (col == 5) return Priority.class;
                 if (col == 6) return ComplaintStatus.class;
                 return String.class;
@@ -229,6 +236,14 @@ public class AdminDashboardPanel extends JPanel {
         };
         duplicatesTable = new ModernTable(duplicatesModel);
         duplicatesTable.enableDefaultSorting();
+        duplicatesTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(118));
+        duplicatesTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(132));
+        duplicatesTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(145));
+        duplicatesTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(84));
+        duplicatesTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(180));
+        duplicatesTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(100));
+        duplicatesTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(125));
+        duplicatesTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(155));
         duplicatesTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -239,10 +254,11 @@ public class AdminDashboardPanel extends JPanel {
         });
 
         // 3. Overdue Queue Table Model
-        String[] overdueCols = {"Complaint ID", "Title", "Category", "Location", "Priority", "Status", "Technician", "Submitted", "Elapsed", "SLA Status"};
+        String[] overdueCols = {"ID", "Title", "Category", "Location", "Priority", "Status", "Technician", "Submitted", "Elapsed", "SLA Status"};
         overdueModel = new DefaultTableModel(overdueCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 4) return Priority.class;
                 if (col == 5) return ComplaintStatus.class;
                 return String.class;
@@ -250,6 +266,16 @@ public class AdminDashboardPanel extends JPanel {
         };
         overdueTable = new ModernTable(overdueModel);
         overdueTable.enableDefaultSorting();
+        overdueTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(80));
+        overdueTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(165));
+        overdueTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(120));
+        overdueTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(130));
+        overdueTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(96));
+        overdueTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(122));
+        overdueTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(120));
+        overdueTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(148));
+        overdueTable.getColumnModel().getColumn(8).setPreferredWidth(UITheme.s(80));
+        overdueTable.getColumnModel().getColumn(9).setPreferredWidth(UITheme.s(145));
         overdueTable.getColumnModel().getColumn(9).setCellRenderer(new ModernTable.SemanticTagRenderer());
         overdueTable.addMouseListener(new MouseAdapter() {
             @Override
@@ -274,10 +300,11 @@ public class AdminDashboardPanel extends JPanel {
         techTable.getColumnModel().getColumn(5).setCellRenderer(new ModernTable.SemanticTagRenderer());
 
         // 5. Embedded Overdue Report Table Model
-        String[] repOverdueCols = {"Complaint ID", "Title", "Priority", "Status", "Technician", "Submitted", "Elapsed", "SLA Status"};
+        String[] repOverdueCols = {"ID", "Title", "Priority", "Status", "Technician", "Submitted", "Elapsed", "SLA Status"};
         repOverdueModel = new DefaultTableModel(repOverdueCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
             @Override public Class<?> getColumnClass(int col) {
+                if (col == 0) return ModernTable.IdBadgeValue.class;
                 if (col == 2) return Priority.class;
                 if (col == 3) return ComplaintStatus.class;
                 return String.class;
@@ -285,6 +312,14 @@ public class AdminDashboardPanel extends JPanel {
         };
         repOverdueTable = new ModernTable(repOverdueModel);
         repOverdueTable.enableDefaultSorting();
+        repOverdueTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(84));
+        repOverdueTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(210));
+        repOverdueTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(100));
+        repOverdueTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(125));
+        repOverdueTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(130));
+        repOverdueTable.getColumnModel().getColumn(5).setPreferredWidth(UITheme.s(155));
+        repOverdueTable.getColumnModel().getColumn(6).setPreferredWidth(UITheme.s(88));
+        repOverdueTable.getColumnModel().getColumn(7).setPreferredWidth(UITheme.s(150));
         repOverdueTable.getColumnModel().getColumn(7).setCellRenderer(new ModernTable.SemanticTagRenderer());
 
         // Assemble views
@@ -337,12 +372,12 @@ public class AdminDashboardPanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // Top Header + Primary Action
-        JPanel headerRow = new JPanel(new BorderLayout());
+        JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
         headerRow.add(UITheme.createPageHeader(
                 "Administrator Dashboard",
                 "Real-time campus maintenance overview, priority distribution, and operational alerts."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
         JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         topActions.setOpaque(false);
@@ -501,29 +536,35 @@ public class AdminDashboardPanel extends JPanel {
         row2.add(Box.createHorizontalStrut(6));
         row2.add(resetBtn);
 
-        // Row 3: Count + Action Buttons
-        JPanel row3 = new JPanel(new BorderLayout());
+        // Row 3: Count + Action Buttons (CENTER prevents overlapping on 1280px displays)
+        JPanel row3 = new JPanel(new BorderLayout(UITheme.s(12), 0));
         row3.setOpaque(false);
         row3.setAlignmentX(LEFT_ALIGNMENT);
         row3.setBorder(BorderFactory.createEmptyBorder(4, 2, 0, 2));
 
         allCountLabel.setFont(UITheme.FONT_SMALL);
         allCountLabel.setForeground(UITheme.TEXT_MUTED);
-        row3.add(allCountLabel, BorderLayout.WEST);
+        row3.add(allCountLabel, BorderLayout.CENTER);
 
-        JPanel actionBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        JPanel actionBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         actionBtns.setOpaque(false);
 
-        ModernButton logComplaintBtn = new ModernButton("+ Log Complaint", ModernButton.Style.PRIMARY);
+        ModernButton logComplaintBtn = new ModernButton("+ Log Complaint", ModernButton.Style.PRIMARY, true);
         logComplaintBtn.addActionListener(e -> handleLogComplaint());
 
-        ModernButton viewBtn = new ModernButton("View Details", ModernButton.Style.SECONDARY);
+        ModernButton viewBtn = new ModernButton("View Details", ModernButton.Style.SECONDARY, true);
         viewBtn.addActionListener(e -> openDetailsFor(complaintsTable, currentComplaints));
 
-        ModernButton assignBtn = new ModernButton("Assign / Reassign", ModernButton.Style.SECONDARY);
+        ModernButton assignBtn = new ModernButton("Assign / Reassign", ModernButton.Style.SECONDARY, true);
         assignBtn.addActionListener(e -> handleAssignTechnician(complaintsTable, currentComplaints));
 
-        ModernButton refreshBtn = new ModernButton("Refresh", ModernButton.Style.SECONDARY);
+        ModernButton startWorkBtn = new ModernButton("Start Work", ModernButton.Style.SECONDARY, true);
+        startWorkBtn.addActionListener(e -> handleAdminStartWork(complaintsTable, currentComplaints));
+
+        ModernButton resolveWorkBtn = new ModernButton("Mark Resolved", ModernButton.Style.SUCCESS, true);
+        resolveWorkBtn.addActionListener(e -> handleAdminResolveComplaint(complaintsTable, currentComplaints));
+
+        ModernButton refreshBtn = new ModernButton("Refresh", ModernButton.Style.SECONDARY, true);
         refreshBtn.addActionListener(e -> {
             reloadTechnicianFilterOptions();
             refreshComplaints();
@@ -532,6 +573,8 @@ public class AdminDashboardPanel extends JPanel {
         actionBtns.add(logComplaintBtn);
         actionBtns.add(viewBtn);
         actionBtns.add(assignBtn);
+        actionBtns.add(startWorkBtn);
+        actionBtns.add(resolveWorkBtn);
         actionBtns.add(refreshBtn);
         row3.add(actionBtns, BorderLayout.EAST);
 
@@ -686,12 +729,12 @@ public class AdminDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        JPanel topBar = new JPanel(new BorderLayout());
+        JPanel topBar = new JPanel(new BorderLayout(UITheme.s(16), 0));
         topBar.setOpaque(false);
         topBar.add(UITheme.createPageHeader(
                 "Technician Management",
                 "Create maintenance technician accounts, monitor active workloads, and manage availability."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         actions.setOpaque(false);
@@ -732,20 +775,20 @@ public class AdminDashboardPanel extends JPanel {
         outer.setOpaque(false);
         outer.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        JPanel topBar = new JPanel(new BorderLayout());
+        JPanel topBar = new JPanel(new BorderLayout(UITheme.s(16), 0));
         topBar.setOpaque(false);
         topBar.add(UITheme.createPageHeader(
                 "Complaint Reports & Analytics",
                 "Live metrics from stored records with formula-safe UTF-8 CSV export."
-        ), BorderLayout.WEST);
+        ), BorderLayout.CENTER);
 
-        JPanel exportBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        JPanel exportBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         exportBtns.setOpaque(false);
-        ModernButton expAllBtn = new ModernButton("Export Full CSV", ModernButton.Style.SUCCESS);
+        ModernButton expAllBtn = new ModernButton("Export Full CSV", ModernButton.Style.SUCCESS, true);
         expAllBtn.addActionListener(e -> handleExportCsv(ExportType.ALL_COMPLAINTS));
-        ModernButton expSumBtn = new ModernButton("Export Summary CSV", ModernButton.Style.PRIMARY);
+        ModernButton expSumBtn = new ModernButton("Export Summary CSV", ModernButton.Style.PRIMARY, true);
         expSumBtn.addActionListener(e -> handleExportCsv(ExportType.SUMMARY));
-        ModernButton expOvdBtn = new ModernButton("Export Overdue CSV", ModernButton.Style.SECONDARY);
+        ModernButton expOvdBtn = new ModernButton("Export Overdue CSV", ModernButton.Style.SECONDARY, true);
         expOvdBtn.addActionListener(e -> handleExportCsv(ExportType.OVERDUE));
         exportBtns.add(expAllBtn);
         exportBtns.add(expSumBtn);
@@ -753,15 +796,16 @@ public class AdminDashboardPanel extends JPanel {
         topBar.add(exportBtns, BorderLayout.EAST);
         outer.add(topBar, BorderLayout.NORTH);
 
-        // Scrollable reports body containing all 6 mandatory reports
-        JPanel body = new JPanel();
+        // Scrollable reports body tracking viewport width cleanly (zero horizontal scroll & zero nested chart scrollbars!)
+        JPanel body = new ReportsScrollableBody();
         body.setBackground(UITheme.BG_CANVAS);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setBorder(BorderFactory.createEmptyBorder(0, 0, UITheme.s(8), UITheme.s(6)));
 
         // Report 1: Total Complaints Summary
         JPanel r1Row = new JPanel(new GridLayout(1, 6, 10, 0));
         r1Row.setOpaque(false);
-        r1Row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        r1Row.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(96)));
         r1Row.add(repTotalCard);
         r1Row.add(repPendingCard);
         r1Row.add(repAssignedCard);
@@ -769,25 +813,27 @@ public class AdminDashboardPanel extends JPanel {
         r1Row.add(repResolvedCard);
         r1Row.add(repOverdueCard);
         body.add(r1Row);
-        body.add(Box.createVerticalStrut(16));
+        body.add(Box.createVerticalStrut(UITheme.s(14)));
 
-        // Reports 2, 3, 4, 6 in a 2x2 grid
-        JPanel grid = new JPanel(new GridLayout(2, 2, 16, 16));
-        grid.setOpaque(false);
-        grid.setPreferredSize(new Dimension(900, 440));
-        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 460));
-        grid.add(wrapBreakdownCard("CATEGORY-WISE COMPLAINT COUNTS", repCategoryPanel));
-        grid.add(wrapBreakdownCard("PRIORITY-WISE COMPLAINT COUNTS", repPriorityPanel));
-        grid.add(wrapBreakdownCard("STATUS-WISE COMPLAINT COUNTS", repStatusPanel));
-        grid.add(wrapBreakdownCard("TECHNICIAN WORKLOAD REPORT (ACTIVE TASKS)", repWorkloadPanel));
-        body.add(grid);
-        body.add(Box.createVerticalStrut(16));
+        // Reports 2, 3, 4, 6 in clean auto-sized cards without nested scrollbars
+        JPanel topChartsRow = new JPanel(new GridLayout(1, 2, 16, 0));
+        topChartsRow.setOpaque(false);
+        topChartsRow.add(wrapStaticBreakdownCard("CATEGORY-WISE COMPLAINT COUNTS", repCategoryPanel));
+        topChartsRow.add(wrapStaticBreakdownCard("PRIORITY-WISE COMPLAINT COUNTS", repPriorityPanel));
+        body.add(topChartsRow);
+        body.add(Box.createVerticalStrut(UITheme.s(14)));
+
+        JPanel bottomChartsRow = new JPanel(new GridLayout(1, 2, 16, 0));
+        bottomChartsRow.setOpaque(false);
+        bottomChartsRow.add(wrapStaticBreakdownCard("STATUS-WISE COMPLAINT COUNTS", repStatusPanel));
+        bottomChartsRow.add(wrapStaticBreakdownCard("TECHNICIAN WORKLOAD REPORT (ACTIVE TASKS)", repWorkloadPanel));
+        body.add(bottomChartsRow);
+        body.add(Box.createVerticalStrut(UITheme.s(14)));
 
         // Report 5: Overdue Complaint Report
         JPanel overdueCard = UITheme.createCardPanel(14, 16);
         overdueCard.setLayout(new BorderLayout(0, 10));
-        overdueCard.setPreferredSize(new Dimension(900, 240));
-        overdueCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 260));
+        overdueCard.setPreferredSize(new Dimension(UITheme.s(900), UITheme.s(260)));
         JLabel ovdTitle = new JLabel("OVERDUE COMPLAINT REPORT (PROJECT-DEFINED RESPONSE TARGETS)");
         ovdTitle.setFont(UITheme.FONT_BADGE);
         ovdTitle.setForeground(UITheme.DANGER);
@@ -806,10 +852,36 @@ public class AdminDashboardPanel extends JPanel {
 
         JScrollPane mainScroll = new JScrollPane(body);
         UITheme.styleScrollPane(mainScroll);
+        mainScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         mainScroll.setBorder(null);
         mainScroll.getViewport().setBackground(UITheme.BG_CANVAS);
         outer.add(mainScroll, BorderLayout.CENTER);
         return outer;
+    }
+
+    private JPanel wrapStaticBreakdownCard(String title, JPanel contentPanel) {
+        JPanel card = UITheme.createCardPanel(14, 16);
+        card.setLayout(new BorderLayout(0, 10));
+
+        JLabel titleLbl = new JLabel(title);
+        titleLbl.setFont(UITheme.FONT_BADGE);
+        titleLbl.setForeground(UITheme.TEXT_MUTED);
+        card.add(titleLbl, BorderLayout.NORTH);
+
+        contentPanel.setOpaque(false);
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        card.add(contentPanel, BorderLayout.NORTH != null ? BorderLayout.CENTER : BorderLayout.CENTER);
+        return card;
+    }
+
+    @SuppressWarnings("serial")
+    private static class ReportsScrollableBody extends JPanel implements javax.swing.Scrollable {
+        private static final long serialVersionUID = 1L;
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) { return 20; }
+        @Override public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) { return 80; }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
 
     private JPanel wrapBreakdownCard(String title, JPanel contentPanel) {
@@ -893,7 +965,7 @@ public class AdminDashboardPanel extends JPanel {
         complaintsModel.setRowCount(0);
         for (Complaint c : currentComplaints) {
             complaintsModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -904,8 +976,7 @@ public class AdminDashboardPanel extends JPanel {
             });
         }
         allCountLabel.setText("Showing " + currentComplaints.size() + " complaint"
-                + (currentComplaints.size() == 1 ? "" : "s")
-                + "  •  Double-click row for details");
+                + (currentComplaints.size() == 1 ? "" : "s"));
         allTableCardLayout.show(allTableHolder, currentComplaints.isEmpty() ? "EMPTY" : "TABLE");
     }
 
@@ -923,7 +994,7 @@ public class AdminDashboardPanel extends JPanel {
                         clusterTag,
                         c.getCategory().getDisplayName(),
                         c.getLocation(),
-                        shortId(c.getId()),
+                        idBadge(c),
                         c.getTitle(),
                         c.getPriority(),
                         c.getStatus(),
@@ -945,7 +1016,7 @@ public class AdminDashboardPanel extends JPanel {
         overdueModel.setRowCount(0);
         for (Complaint c : currentOverdueList) {
             overdueModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getCategory().getDisplayName(),
                     c.getLocation(),
@@ -1019,7 +1090,7 @@ public class AdminDashboardPanel extends JPanel {
         repOverdueModel.setRowCount(0);
         for (Complaint c : report.overdueComplaints()) {
             repOverdueModel.addRow(new Object[]{
-                    shortId(c.getId()),
+                    idBadge(c),
                     c.getTitle(),
                     c.getPriority(),
                     c.getStatus(),
@@ -1119,6 +1190,70 @@ public class AdminDashboardPanel extends JPanel {
         }
     }
 
+    private void handleAdminStartWork(ModernTable table, List<Complaint> backingList) {
+        int modelRow = table.getSelectedModelRow();
+        if (modelRow < 0 || modelRow >= backingList.size()) {
+            JOptionPane.showMessageDialog(this, "Please select an ASSIGNED complaint to start work.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Complaint selected = backingList.get(modelRow);
+        if (selected.getStatus() != ComplaintStatus.ASSIGNED) {
+            JOptionPane.showMessageDialog(this,
+                    "Only ASSIGNED complaints can transition to IN PROGRESS. Assign a technician first if PENDING.",
+                    "Invalid Transition", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        new SwingWorker<Complaint, Void>() {
+            @Override
+            protected Complaint doInBackground() {
+                return complaintService.startWork(adminUser, selected.getId(),
+                        "Work order marked IN PROGRESS by administrator " + adminUser.getFullName());
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(AdminDashboardPanel.this,
+                            "Complaint " + selected.getDisplayId() + " updated to IN PROGRESS.",
+                            "Status Updated", JOptionPane.INFORMATION_MESSAGE);
+                    refreshDashboardOverview();
+                    refreshComplaints();
+                    refreshOverdue();
+                } catch (InterruptedException | ExecutionException ex) {
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    JOptionPane.showMessageDialog(AdminDashboardPanel.this,
+                            cause.getMessage(), "Update Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private void handleAdminResolveComplaint(ModernTable table, List<Complaint> backingList) {
+        int modelRow = table.getSelectedModelRow();
+        if (modelRow < 0 || modelRow >= backingList.size()) {
+            JOptionPane.showMessageDialog(this, "Please select an IN PROGRESS complaint to resolve.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Complaint selected = backingList.get(modelRow);
+        if (selected.getStatus() != ComplaintStatus.IN_PROGRESS) {
+            JOptionPane.showMessageDialog(this,
+                    "Only IN PROGRESS complaints can be marked as RESOLVED (click 'Start Work' first).",
+                    "Invalid Transition", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        ResolveComplaintDialog dlg = new ResolveComplaintDialog(parentFrame, complaintService, selected, adminUser);
+        dlg.setVisible(true);
+        if (dlg.isResolved()) {
+            refreshDashboardOverview();
+            refreshComplaints();
+            refreshDuplicates();
+            refreshOverdue();
+        }
+    }
+
     private void handleToggleTechnicianActive() {
         int modelRow = techTable.getSelectedModelRow();
         if (modelRow < 0 || modelRow >= currentTechEntries.size()) {
@@ -1130,8 +1265,13 @@ public class AdminDashboardPanel extends JPanel {
         boolean nextActive = !entry.active();
         String verb = nextActive ? "activate" : "deactivate";
 
+        String activeWarning = (!nextActive && entry.activeTasks() > 0)
+                ? "\n\nWarning: This technician currently holds " + entry.activeTasks()
+                  + " active assigned task(s). Reassign them in All Complaints so work is not delayed."
+                : "";
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Are you sure you want to " + verb + " technician " + entry.fullName() + " (" + entry.technicianCode() + ")?",
+                "Are you sure you want to " + verb + " technician " + entry.fullName() + " (" + entry.technicianCode() + ")?"
+                        + activeWarning,
                 "Confirm Status Change", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (confirm != JOptionPane.YES_OPTION) {
             return;
@@ -1194,7 +1334,7 @@ public class AdminDashboardPanel extends JPanel {
         JTextField nameField = new JTextField();
         JTextField emailField = new JTextField();
         JTextField phoneField = new JTextField();
-        JTextField techIdField = new JTextField("TECH-" + (100 + (System.currentTimeMillis() % 900)));
+        JTextField techIdField = new JTextField(authService.generateNextTechnicianCode());
         JComboBox<Category> specCombo = new JComboBox<>(Category.values());
 
         UITheme.styleTextField(userField);
@@ -1216,11 +1356,28 @@ public class AdminDashboardPanel extends JPanel {
         addTechRow(formCard, gbc, row++, "Technician Code", techIdField);
         addTechRow(formCard, gbc, row++, "Specialization *", specCombo);
 
+        JCheckBox showPass = new JCheckBox("Show passwords");
+        UITheme.styleCheckBox(showPass, UITheme.TEXT_MUTED);
+        char defaultEcho = passField.getEchoChar();
+        showPass.addActionListener(ev -> {
+            char echo = showPass.isSelected() ? (char) 0 : defaultEcho;
+            passField.setEchoChar(echo);
+            confirmPassField.setEchoChar(echo);
+        });
+        gbc.gridy = row;
+        gbc.gridx = 1;
+        gbc.weightx = 0.66;
+        formCard.add(showPass, gbc);
+
         JPanel centerWrapper = new JPanel(new BorderLayout());
-        centerWrapper.setOpaque(false);
-        centerWrapper.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        centerWrapper.setBackground(UITheme.BG_CANVAS);
+        centerWrapper.setBorder(BorderFactory.createEmptyBorder(UITheme.s(14), UITheme.s(20), UITheme.s(14), UITheme.s(20)));
         centerWrapper.add(formCard, BorderLayout.CENTER);
-        dlg.add(centerWrapper, BorderLayout.CENTER);
+        JScrollPane formScroll = new JScrollPane(centerWrapper);
+        UITheme.styleScrollPane(formScroll);
+        formScroll.setBorder(null);
+        formScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        dlg.add(formScroll, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         footer.setBackground(Color.WHITE);
@@ -1279,6 +1436,7 @@ public class AdminDashboardPanel extends JPanel {
         footer.add(cancelBtn);
         footer.add(saveBtn);
         dlg.add(footer, BorderLayout.SOUTH);
+        dlg.getRootPane().setDefaultButton(saveBtn);
         dlg.setVisible(true);
     }
 
@@ -1319,7 +1477,7 @@ public class AdminDashboardPanel extends JPanel {
 
         Path rawSelected = chooser.getSelectedFile().toPath().toAbsolutePath().normalize();
         String fileName = rawSelected.getFileName().toString();
-        if (!fileName.toLowerCase().endsWith(".csv")) {
+        if (!fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".csv")) {
             rawSelected = rawSelected.resolveSibling(fileName + ".csv");
         }
         final Path destPath = rawSelected;
@@ -1352,8 +1510,7 @@ public class AdminDashboardPanel extends JPanel {
         }.execute();
     }
 
-    private String shortId(String id) {
-        if (id == null) return "";
-        return id.length() > 8 ? id.substring(0, 8) : id;
+    private ModernTable.IdBadgeValue idBadge(Complaint c) {
+        return new ModernTable.IdBadgeValue(c.getDisplayId(), c.getId());
     }
 }

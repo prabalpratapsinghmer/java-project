@@ -19,6 +19,8 @@ mkdir -p out
 mkdir -p data/config data/users data/complaints reports
 
 echo "Compiling CampusFix sources..."
-$JAVAC_CMD -encoding UTF-8 -Xlint:all -d out $(find src -name "*.java")
+rm -rf out
+mkdir -p out
+find src -name "*.java" -print0 | xargs -0 "$JAVAC_CMD" -encoding UTF-8 -Xlint:all -d out
 
 echo "Build successful! Classes written to out/"

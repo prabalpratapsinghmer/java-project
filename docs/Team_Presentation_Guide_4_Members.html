@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CampusFix – 4-Member Team Presentation &amp; Teacher Viva Guide</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 9.5mm 11.5mm 9.5mm 11.5mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-size: 9.4pt;
+    line-height: 1.38;
+  }
+  .page {
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Cover Banner */
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 65%, #312E81 100%);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 11px 18px;
+    margin-bottom: 7px;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    color: #C7D2FE;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+  .hero h1 {
+    margin: 0 0 4px 0;
+    font-size: 18pt;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .hero p {
+    margin: 0;
+    color: #CBD5E1;
+    font-size: 9.5pt;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 7px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #F8FAFC;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 8.1pt;
+    font-weight: 600;
+  }
+
+  /* Member Header Banner */
+  .member-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 9px;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+  }
+  .m1 { background: linear-gradient(135deg, #4F46E5, #3730A3); }
+  .m2 { background: linear-gradient(135deg, #0284C7, #0369A1); }
+  .m3 { background: linear-gradient(135deg, #059669, #047857); }
+  .m4 { background: linear-gradient(135deg, #D97706, #B45309); }
+  .demo-banner { background: linear-gradient(135deg, #0F172A, #334155); }
+
+  .member-banner .badge {
+    font-size: 8pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 3px;
+  }
+  .member-banner h2 {
+    margin: 0;
+    font-size: 13.5pt;
+    font-weight: 800;
+  }
+  .member-banner .time-box {
+    text-align: right;
+    font-size: 8.5pt;
+    background: rgba(15, 23, 42, 0.25);
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    white-space: nowrap;
+  }
+
+  /* Typography & Cards */
+  h3 {
+    font-size: 10.4pt;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 8px 0 5px 0;
+  }
+  .card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  .script-box {
+    background: #EEF2FF;
+    border-left: 4px solid #4F46E5;
+    border-top: 1px solid #C7D2FE;
+    border-right: 1px solid #C7D2FE;
+    border-bottom: 1px solid #C7D2FE;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+  }
+  .script-title {
+    font-size: 8.3pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #4338CA;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .script-box p {
+    margin: 0;
+    color: #1E1B4B;
+    font-size: 9.2pt;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 8px;
+  }
+
+  ul {
+    margin: 3px 0 0 0;
+    padding-left: 16px;
+  }
+  li {
+    margin-bottom: 3px;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.4pt;
+    background: #E2E8F0;
+    color: #1E293B;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  th {
+    background: #0F172A;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 4px 7px;
+    font-weight: 700;
+    font-size: 8.2pt;
+  }
+  td {
+    padding: 4px 7px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background: #F8FAFC;
+  }
+
+  /* Architecture Diagram */
+  .arch-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin: 5px 0 8px 0;
+    break-inside: avoid;
+  }
+  .arch-layer {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-top: 4px solid #4F46E5;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 8.1pt;
+  }
+  .arch-layer strong {
+    display: block;
+    color: #0F172A;
+    font-size: 8.6pt;
+    margin-bottom: 2px;
+  }
+
+  /* State Machine Pills */
+  .state-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 5px 0 9px 0;
+  }
+  .st-pill {
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 8.4pt;
+    text-align: center;
+    flex: 1;
+  }
+  .st-pending { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+  .st-assigned { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+  .st-progress { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+  .st-resolved { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .st-arrow { font-weight: 900; color: #64748B; font-size: 10.5pt; }
+
+  /* Screenshots */
+  .shot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin: 6px 0 10px 0;
+    break-inside: avoid;
+  }
+  .shot-single {
+    margin: 6px 0 10px 0;
+    break-inside: avoid;
+  }
+  .shot-box {
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .shot-box img {
+    width: 100%;
+    max-height: 255px;
+    object-fit: contain;
+    background: #F8FAFC;
+    display: block;
+  }
+  .shot-grid .shot-box img {
+    max-height: 195px;
+  }
+  .shot-cap {
+    background: #F1F5F9;
+    padding: 4px 8px;
+    font-size: 8pt;
+    font-weight: 600;
+    color: #334155;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  /* Viva Q&A */
+  .qa-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    padding: 7px 11px;
+    margin-bottom: 7px;
+    break-inside: avoid;
+  }
+  .qa-q {
+    font-weight: 700;
+    color: #0F172A;
+    font-size: 9pt;
+    margin-bottom: 2px;
+  }
+  .qa-a {
+    color: #334155;
+    font-size: 8.8pt;
+    margin: 0;
+  }
+
+  .step-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 7px;
+    break-inside: avoid;
+  }
+  .step-num {
+    background: #4F46E5;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 9pt;
+    min-width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .page-tag {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.8pt;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 4px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & 4-MEMBER ROADMAP ==================== -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-tag">Object-Oriented Programming with Java • 4-Member Team Presentation Guide</div>
+    <h1>CampusFix – Smart Campus Maintenance System</h1>
+    <p>Plain-English project walkthrough, OOP code mapping, live demo script, and teacher viva Q&amp;A divided equally across 4 team members.</p>
+    <div class="hero-meta">
+      <span class="meta-pill">Pure Java 17+ / OpenJDK 21</span>
+      <span class="meta-pill">Java Swing &amp; AWT Desktop GUI</span>
+      <span class="meta-pill">PBKDF2-SHA256 Security</span>
+      <span class="meta-pill">Atomic Local NIO Storage</span>
+      <span class="meta-pill">35 / 35 Automated Tests Passing</span>
+    </div>
+  </div>
+
+  <div class="script-box">
+    <div class="script-title">30-Second Team Opening Pitch (Anyone Can Read This to Start)</div>
+    <p>“Good morning/afternoon Professor. Our project is <strong>CampusFix</strong>, a zero-dependency Java desktop application that replaces paper maintenance logbooks and scattered WhatsApp complaints on college campuses. Whenever classroom equipment fails, a pipe leaks, or an electrical switchboard sparks, CampusFix automatically scores its priority, warns against 7-day duplicate reports, dispatches specialized technicians, tracks overdue SLA targets, and records an immutable audit trail — built 100% using core Java OOP principles.”</p>
+  </div>
+
+  <h3>How Our 4 Team Members Divide the Presentation (2 Pages Each)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 14%;">Speaker</th>
+        <th style="width: 26%;">Topic &amp; Responsibility</th>
+        <th style="width: 31%;">Key Java Files You Explain</th>
+        <th style="width: 29%;">Screens You Show Live</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Member 1</strong><br/><span style="color:#4F46E5;font-weight:700;">Pages 2–3</span></td>
+        <td><strong>Problem, 4-Layer Architecture, User OOP Hierarchy &amp; Password Security</strong></td>
+        <td><code>Main</code>, <code>User</code> (abstract), <code>StudentUser</code>, <code>AdminUser</code>, <code>TechnicianUser</code>, <code>AuthenticationService</code>, <code>PasswordUtil</code></td>
+        <td>First-Launch Initial Admin Setup, Sign In screen, Student Registration</td>
+      </tr>
+      <tr>
+        <td><strong>Member 2</strong><br/><span style="color:#0284C7;font-weight:700;">Pages 4–5</span></td>
+        <td><strong>Complaint Encapsulation, Atomic File Storage, Priority &amp; Duplicate Engines</strong></td>
+        <td><code>Complaint</code>, <code>ComplaintHistoryEntry</code>, <code>Repository&lt;T,ID&gt;</code>, <code>FileStorageUtil</code>, <code>PriorityService</code>, <code>DuplicateDetectionService</code></td>
+        <td>Student Dashboard, New Complaint form (live priority badge + 7-day duplicate warning popup)</td>
+      </tr>
+      <tr>
+        <td><strong>Member 3</strong><br/><span style="color:#059669;font-weight:700;">Pages 6–7</span></td>
+        <td><strong>4-Stage Status State Machine, RBAC Permissions, Dispatch &amp; Overdue SLA</strong></td>
+        <td><code>ComplaintStatus</code>, <code>AssignmentService</code>, <code>ComplaintService</code>, <code>CampusFixException</code>, <code>AssignTechnicianDialog</code></td>
+        <td>Admin Technician Registration &amp; Dispatch, Technician Start Work &amp; Resolve, 4-Step Detail Dialog</td>
+      </tr>
+      <tr>
+        <td><strong>Member 4</strong><br/><span style="color:#D97706;font-weight:700;">Pages 8–9</span></td>
+        <td><strong>Modern Swing UI, Multithreading, Live Analytics, CSV Security &amp; Testing</strong></td>
+        <td><code>UITheme</code>, <code>ModernTable</code>, <code>PillBadge</code>, <code>ReportService</code>, <code>CsvExportUtil</code>, <code>TestRunner</code>, <code>deploy.bat</code></td>
+        <td>Admin Dashboard charts, Duplicate &amp; Overdue queues, CSV Export, running 35 automated tests</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Big-Picture 4-Layer Clean Architecture (Easy Visual Map)</h3>
+  <div class="arch-flow">
+    <div class="arch-layer">
+      <strong>1. Presentation Layer (UI)</strong>
+      Java Swing frames, dashboards, dialogs &amp; pill-badge tables (<code>ui/*</code>). Never touches disk files directly!
+    </div>
+    <div class="arch-layer" style="border-top-color:#0284C7;">
+      <strong>2. Business Service Layer</strong>
+      Brain of the app (<code>service/*</code>): login, priority rules, 7-day duplicate check, RBAC security &amp; analytics.
+    </div>
+    <div class="arch-layer" style="border-top-color:#059669;">
+      <strong>3. Domain Model Layer</strong>
+      Core OOP objects (<code>model/*</code>, <code>enums/*</code>): <code>User</code> subclasses, <code>Complaint</code> &amp; immutable audit trail.
+    </div>
+    <div class="arch-layer" style="border-top-color:#D97706;">
+      <strong>4. Persistence Layer</strong>
+      Atomic NIO file storage (<code>repository/*</code>, <code>util/*</code>): saves UTF-8 <code>.properties</code> records safely on disk.
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:4px;padding:6px 10px;font-size:8.5pt;">
+    <strong>Core Java OOP Checklist Covered Across Our Team:</strong>
+    <div class="grid-2" style="margin-top:3px;margin-bottom:0;gap:6px;">
+      <ul>
+        <li style="margin-bottom:1.5px;"><strong>Abstraction &amp; Inheritance:</strong> Abstract <code>User</code> → 3 subclasses (M1)</li>
+        <li style="margin-bottom:1.5px;"><strong>Polymorphism:</strong> Role permission methods overridden per role (M1)</li>
+        <li style="margin-bottom:1.5px;"><strong>Encapsulation:</strong> Private fields &amp; unmodifiable audit history (M2)</li>
+        <li style="margin-bottom:1.5px;"><strong>Interfaces &amp; Generics:</strong> <code>Repository&lt;T, ID&gt;</code> decouples I/O (M2)</li>
+      </ul>
+      <ul>
+        <li style="margin-bottom:1.5px;"><strong>Composition:</strong> <code>ComplaintService</code> combines 4 services (M3)</li>
+        <li style="margin-bottom:1.5px;"><strong>Custom Exceptions:</strong> <code>CampusFixException</code> hierarchy (M3)</li>
+        <li style="margin-bottom:1.5px;"><strong>Multithreading:</strong> <code>SwingWorker</code> off-EDT responsiveness (M4)</li>
+        <li style="margin-bottom:1.5px;"><strong>Collections:</strong> <code>EnumMap</code>, <code>List</code> &amp; custom comparators (M4)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-tag"><span>CampusFix – Team Presentation Guide</span><span>Page 1 of 10 • Team Overview</span></div>
+</div>
+
+<!-- ==================== PAGE 2: MEMBER 1 (EXPLANATION) ==================== -->
+<div class="page">
+  <div class="member-banner m1">
+    <div>
+      <span class="badge">Member 1 (Part 1 of 2) • Architecture, User Hierarchy &amp; Security</span>
+      <h2>Problem Statement, Layered Design &amp; Authentication</h2>
+    </div>
+    <div class="time-box"><strong>Speaking Time:</strong> ~2.5 Mins<br/><strong>Pages:</strong> 2 &amp; 3</div>
+  </div>
+
+  <div class="script-box">
+    <div class="script-title">What Member 1 Should Say to the Teacher (Easy Speaking Script)</div>
+    <p>“I will explain the campus problem we solved, our 4-layer architecture, and User Management &amp; Security. In many colleges, maintenance issues are written in paper registers — students get zero status updates, multiple people report the same broken projector, and urgent electrical hazards get buried behind minor complaints. We solved this in pure standard Java using a clean 4-layer architecture: UI, Services, Domain Models, and Repositories. For users, we designed an <strong>abstract base class <code>User</code></strong> and used <strong>Inheritance and Polymorphism</strong> to build <code>StudentUser</code>, <code>AdminUser</code>, and <code>TechnicianUser</code>. For security, we never store plaintext passwords — every password is hashed with <strong>PBKDF2-HMAC-SHA256</strong> using a unique 16-byte random salt, 65,536 iterations, constant-time verification, and immediate RAM wiping.”</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">1. Inheritance &amp; Polymorphism (<code>User.java</code>)</h3>
+      <ul>
+        <li><strong>Abstract Class <code>User</code>:</strong> Holds shared identity &amp; credential fields (<code>id</code>, <code>username</code>, <code>passwordHash</code>, <code>fullName</code>, <code>email</code>, <code>phone</code>, <code>role</code>, <code>createdAt</code>). Cannot be instantiated directly.</li>
+        <li><strong>3 Concrete Role Subclasses:</strong>
+          <ul>
+            <li><code>StudentUser</code> → adds <code>studentIdNumber</code> &amp; <code>department</code></li>
+            <li><code>AdminUser</code> → adds <code>employeeId</code> &amp; <code>department</code></li>
+            <li><code>TechnicianUser</code> → adds <code>technicianId</code>, <code>specialization</code> &amp; <code>active</code> status</li>
+          </ul>
+        </li>
+        <li><strong>Polymorphism in Action:</strong> Abstract methods <code>canManageTechnicians()</code>, <code>canAssignComplaints()</code>, and <code>canUpdateStatus()</code> return role-specific permissions without <code>instanceof</code> chains.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">2. Cryptographic Security (<code>PasswordUtil.java</code>)</h3>
+      <ul>
+        <li><strong>Salted Hash Format:</strong> Stored on disk only as <code>&lt;16-byte-salt-hex&gt;:&lt;256-bit-hash-hex&gt;</code>.</li>
+        <li><strong>Unique Random Salt:</strong> Generated via <code>SecureRandom</code> per user so identical passwords produce completely different hashes (defeating rainbow-table attacks).</li>
+        <li><strong>65,536 PBKDF2 Iterations:</strong> Slows down brute-force password cracking massively.</li>
+        <li><strong>Side-Channel &amp; Memory Defense:</strong> Uses constant-time <code>MessageDigest.isEqual()</code>, runs a dummy PBKDF2 hash when a username doesn’t exist (preventing username timing attacks), and overwrites <code>char[]</code> buffers with <code>'\0'</code> in <code>finally</code> blocks.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3. First-Launch Bootstrap &amp; Anti-Privilege-Escalation (<code>AuthenticationService.java</code>)</h3>
+  <div class="card">
+    <ul>
+      <li><strong>How is the first Administrator created safely?</strong> On first launch, <code>userRepository.hasAdminUser()</code> returns <code>false</code>, so <code>LoginFrame</code> displays the one-time <strong>Initial Administrator Setup</strong> screen.</li>
+      <li><strong>Permanent Lockout After Setup:</strong> Once one Admin exists, any future call to <code>registerInitialAdmin()</code> immediately throws <code>UnauthorizedException</code>.</li>
+      <li><strong>Public Registration Guardrail:</strong> The public <em>Create Account</em> screen calls <code>registerStudent()</code>, which strictly creates <code>Role.STUDENT</code> accounts. Technician accounts (<code>TECH-101</code>, <code>TECH-102</code>…) can only be created by a logged-in Administrator.</li>
+    </ul>
+  </div>
+
+  <h3>4. Dependency Injection Entry Point (<code>Main.java</code>)</h3>
+  <div class="card" style="margin-bottom:4px;">
+    <ul>
+      <li><code>Main.java</code> wires repositories into services (Constructor Dependency Injection), configures HiDPI anti-aliased Swing rendering, supports a <code>--headless</code> CLI status mode for automated smoke checks, and launches <code>LoginFrame</code> safely on the Swing Event Dispatch Thread via <code>SwingUtilities.invokeLater()</code>.</li>
+    </ul>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 1 Guide</span><span>Page 2 of 10 • Member 1 Concepts</span></div>
+</div>
+
+<!-- ==================== PAGE 3: MEMBER 1 (SCREENSHOTS & VIVA) ==================== -->
+<div class="page">
+  <h3>Member 1 — Screens You Demonstrate</h3>
+  <div class="shot-grid">
+    <div class="shot-box">
+      <img src="../reports/01_initial_admin_setup.png" alt="Initial Admin Setup" />
+      <div class="shot-cap">Screen 1: First-Launch Initial Administrator Setup (One-Time Bootstrap)</div>
+    </div>
+    <div class="shot-box">
+      <img src="../reports/02_sign_in.png" alt="Sign In Screen" />
+      <div class="shot-cap">Screen 2: Authenticated Role Sign-In (PBKDF2 Verified Off-EDT)</div>
+    </div>
+  </div>
+
+  <h3>Member 1 — Top 4 Teacher Viva Questions &amp; Ready Answers</h3>
+  <div class="qa-card">
+    <div class="qa-q">Q1: Why did you make <code>User</code> an abstract class instead of a normal class or an interface?</div>
+    <p class="qa-a"><strong>Answer:</strong> Every user in CampusFix must belong to a concrete role (Student, Admin, or Technician) — a generic “blank” user is invalid in our domain, so making <code>User</code> abstract prevents direct instantiation. Unlike an interface, an abstract class lets us store shared fields (<code>id</code>, <code>username</code>, <code>passwordHash</code>, <code>email</code>) and shared validation in one base constructor without code duplication.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q2: Why did you use <code>char[]</code> instead of <code>String</code> for handling passwords in Java?</div>
+    <p class="qa-a"><strong>Answer:</strong> In Java, <code>String</code> is immutable — once a plaintext password is in a <code>String</code>, it stays in heap memory until Garbage Collection overwrites it. With a mutable <code>char[]</code> array (and calling <code>PBEKeySpec.clearPassword()</code>), we immediately wipe every character to <code>'\0'</code> inside a <code>finally</code> block right after hashing or verification.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q3: Why do we need a random 16-byte salt if we are already hashing passwords with SHA-256?</div>
+    <p class="qa-a"><strong>Answer:</strong> Without a unique random salt per user, two users with the same password would have identical hashes, and an attacker could use precomputed “rainbow tables” to reverse common passwords instantly. Adding a 16-byte <code>SecureRandom</code> salt plus 65,536 PBKDF2 iterations forces any attacker to crack each password individually at huge computational cost.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q4: How do you prevent a student from registering themselves as an Administrator?</div>
+    <p class="qa-a"><strong>Answer:</strong> Public registration only invokes <code>AuthenticationService.registerStudent()</code>, which exclusively instantiates <code>StudentUser</code> (<code>Role.STUDENT</code>) with no role dropdown exposed. Meanwhile, <code>registerInitialAdmin()</code> checks <code>userRepository.hasAdminUser()</code> inside a lock and throws <code>UnauthorizedException</code> once the primary administrator is initialized.</p>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 1 Viva Q&amp;A</span><span>Page 3 of 10 • Member 1 Demo &amp; Viva</span></div>
+</div>
+
+<!-- ==================== PAGE 4: MEMBER 2 (EXPLANATION) ==================== -->
+<div class="page">
+  <div class="member-banner m2">
+    <div>
+      <span class="badge">Member 2 (Part 1 of 2) • Domain Model, Storage &amp; Smart Engines</span>
+      <h2>Encapsulation, Zero-DB Atomic Storage, Priority &amp; Duplicate Detection</h2>
+    </div>
+    <div class="time-box"><strong>Speaking Time:</strong> ~2.5 Mins<br/><strong>Pages:</strong> 4 &amp; 5</div>
+  </div>
+
+  <div class="script-box">
+    <div class="script-title">What Member 2 Should Say to the Teacher (Easy Speaking Script)</div>
+    <p>“I will explain our <code>Complaint</code> domain model, how we store records reliably without an external SQL database, and how our Priority and Duplicate Detection engines work. First, <code>Complaint.java</code> enforces strict <strong>Encapsulation</strong>: all fields are private, mutators enforce character limits, and <code>getAuditHistory()</code> returns an <strong>unmodifiable view</strong> of immutable <code>ComplaintHistoryEntry</code> objects so history cannot be tampered with. Second, our persistence layer uses a generic <code>Repository&lt;T, ID&gt;</code> interface backed by UTF-8 <code>.properties</code> files with <strong>atomic temporary-file swapping</strong> and automatic <strong>corrupted-file quarantine</strong>. Third, <code>PriorityService</code> computes an explainable priority score from severity plus high-risk category bonuses, while <code>DuplicateDetectionService</code> normalizes campus locations to catch duplicate reports within a 7-day window.”</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">1. Atomic File Persistence &amp; Quarantine</h3>
+      <ul>
+        <li><strong>Generic Contract (<code>Repository&lt;T, ID&gt;</code>):</strong> Business services talk only to <code>UserRepository</code> &amp; <code>ComplaintRepository</code> interfaces (Dependency Inversion Principle).</li>
+        <li><strong>Atomic File Swap (<code>FileStorageUtil</code>):</strong> Writes data to a sibling <code>.tmp.&lt;nanoTime&gt;</code> file first, then swaps via <code>Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)</code>. Even if power fails mid-save, existing records never corrupt!</li>
+        <li><strong>Overwrite &amp; Traversal Protection:</strong> <code>resolveSafePath()</code> blocks <code>../</code> path traversal, and <code>create()</code> refuses to overwrite existing IDs.</li>
+        <li><strong>Self-Healing Quarantine:</strong> Damaged or tampered <code>.properties</code> files are automatically isolated as <code>.corrupt.&lt;timestamp&gt;</code> so startup never crashes.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">2. Deterministic Priority Engine (<code>PriorityService</code>)</h3>
+      <ul>
+        <li><strong>Step 1 — Base Severity Score:</strong><br/><code>LOW = 1</code>, <code>MEDIUM = 2</code>, <code>HIGH = 3</code></li>
+        <li><strong>Step 2 — High-Risk Hazard Bonus:</strong><br/><code>+1</code> if Category is <code>ELECTRICAL</code> or <code>SAFETY</code> (<code>0</code> otherwise)</li>
+        <li><strong>Step 3 — Clamped Score (1..4) &amp; SLA Target:</strong>
+          <ul>
+            <li>Score <strong>1 → LOW</strong> (7 Days / 168h target)</li>
+            <li>Score <strong>2 → MEDIUM</strong> (72 Hours target)</li>
+            <li>Score <strong>3 → HIGH</strong> (48 Hours target)</li>
+            <li>Score <strong>4 → CRITICAL</strong> (24 Hours target)</li>
+          </ul>
+        </li>
+        <li><strong>Transparent Rule Banner:</strong> <code>explainCalculation()</code> shows the exact math live in the UI!</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>3. Intelligent 7-Day Duplicate Detection (<code>DuplicateDetectionService.java</code>)</h3>
+  <div class="card" style="margin-bottom:4px;">
+    <ul>
+      <li><strong>Why naive string comparison fails:</strong> One student enters <code>"CS Block - Lab 3"</code> and another enters <code>"cs block, lab 3!!"</code>.</li>
+      <li><strong>Location Normalization:</strong> Lowercases with <code>Locale.ROOT</code>, strips punctuation (<code>replaceAll("[^a-z0-9\\s]", " ")</code>), and collapses repeated spaces → both normalize cleanly to <code>"cs block lab 3"</code>.</li>
+      <li><strong>7-Day Rolling Window &amp; Privacy Protection:</strong> Checks unresolved complaints matching the same Category + Normalized Location submitted within the last 7 days. The confirmation dialog warns the reporter without exposing the previous student’s name, ID, or private description!</li>
+    </ul>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 2 Guide</span><span>Page 4 of 10 • Member 2 Concepts</span></div>
+</div>
+
+<!-- ==================== PAGE 5: MEMBER 2 (SCREENSHOT & VIVA) ==================== -->
+<div class="page">
+  <h3>Member 2 — Screen You Demonstrate</h3>
+  <div class="shot-single">
+    <div class="shot-box">
+      <img src="../reports/04_student_complaints.png" alt="Student My Complaints View" />
+      <div class="shot-cap">Screen 3: Student “My Complaints” Tracker — Concise #Hex Reference Codes, Priority/Status Pill Badges &amp; Multi-Filter Search</div>
+    </div>
+  </div>
+
+  <h3>Member 2 — Top 4 Teacher Viva Questions &amp; Ready Answers</h3>
+  <div class="qa-card">
+    <div class="qa-q">Q1: How does <code>Complaint.java</code> use Encapsulation to protect its audit trail from tampering?</div>
+    <p class="qa-a"><strong>Answer:</strong> All fields are <code>private</code>, <code>addHistoryEntry()</code> is <code>private</code> (so history entries are only created internally during valid state transitions), each <code>ComplaintHistoryEntry</code> has only <code>private final</code> fields with no setters, and <code>getAuditHistory()</code> returns <code>Collections.unmodifiableList(auditHistory)</code> so external code cannot add, delete, or clear entries.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q2: Why did you write to a <code>.tmp</code> file first instead of writing directly to the <code>.properties</code> file?</div>
+    <p class="qa-a"><strong>Answer:</strong> Opening an existing file for writing truncates it to 0 bytes immediately; if the program crashes halfway, the record is destroyed. Writing the full content to a sibling <code>.tmp</code> file first and calling <code>Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)</code> guarantees the record on disk is never left half-written.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q3: What is the benefit of using Java Generics in <code>Repository&lt;T, ID&gt;</code>?</div>
+    <p class="qa-a"><strong>Answer:</strong> Generics give us compile-time type safety across different entities — <code>UserRepository</code> extends <code>Repository&lt;User, String&gt;</code> and <code>ComplaintRepository</code> extends <code>Repository&lt;Complaint, String&gt;</code> — eliminating unsafe <code>(Complaint)</code> casts and preventing <code>ClassCastException</code> at runtime.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q4: Why does a <code>MEDIUM</code> severity complaint in <code>SAFETY</code> or <code>ELECTRICAL</code> become <code>HIGH</code> priority?</div>
+    <p class="qa-a"><strong>Answer:</strong> <code>MEDIUM</code> severity gives a base score of <code>2</code>, and high-risk categories (<code>ELECTRICAL</code> and <code>SAFETY</code>) add a <code>+1</code> safety bonus (<code>2 + 1 = 3</code>), automatically elevating the complaint to <code>HIGH</code> priority (48-hour SLA target) so campus hazards get faster attention.</p>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 2 Viva Q&amp;A</span><span>Page 5 of 10 • Member 2 Demo &amp; Viva</span></div>
+</div>
+
+<!-- ==================== PAGE 6: MEMBER 3 (EXPLANATION) ==================== -->
+<div class="page">
+  <div class="member-banner m3">
+    <div>
+      <span class="badge">Member 3 (Part 1 of 2) • State Machine, RBAC &amp; Overdue SLA</span>
+      <h2>Lifecycle Workflow, Role Authorization &amp; Technician Dispatch</h2>
+    </div>
+    <div class="time-box"><strong>Speaking Time:</strong> ~2.5 Mins<br/><strong>Pages:</strong> 6 &amp; 7</div>
+  </div>
+
+  <div class="script-box">
+    <div class="script-title">What Member 3 Should Say to the Teacher (Easy Speaking Script)</div>
+    <p>“I will explain our 4-stage complaint lifecycle state machine, service-layer Role-Based Access Control, and SLA overdue tracking. Every complaint obeys strict transition rules in <code>ComplaintStatus.java</code>: <code>PENDING → ASSIGNED → IN_PROGRESS → RESOLVED</code>. Invalid transitions — like resolving an unassigned complaint or reopening a resolved task — are rejected immediately via custom domain exceptions. When an Administrator assigns a task, <code>AssignTechnicianDialog</code> ranks active technicians by specialization match and lowest active workload. Most importantly, authorization is enforced inside <code>AssignmentService</code> and <code>ComplaintService</code> — not just by hiding GUI buttons — ensuring students cannot assign tasks and technicians can only modify tasks assigned to their unique UUID.”</p>
+  </div>
+
+  <h3>1. Enforced 4-Stage Complaint Lifecycle State Machine (<code>ComplaintStatus.java</code>)</h3>
+  <div class="state-flow">
+    <div class="st-pill st-pending">1. PENDING<br/><span style="font-weight:400;font-size:7.6pt;">Submitted by Reporter</span></div>
+    <div class="st-arrow">→</div>
+    <div class="st-pill st-assigned">2. ASSIGNED<br/><span style="font-weight:400;font-size:7.6pt;">Admin Dispatches Tech</span></div>
+    <div class="st-arrow">→</div>
+    <div class="st-pill st-progress">3. IN_PROGRESS<br/><span style="font-weight:400;font-size:7.6pt;">Tech Clicks Start Work</span></div>
+    <div class="st-arrow">→</div>
+    <div class="st-pill st-resolved">4. RESOLVED ✓<br/><span style="font-weight:400;font-size:7.6pt;">Notes Saved (Terminal)</span></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">2. Service-Layer RBAC &amp; Dispatch Rules</h3>
+      <ul>
+        <li><strong>Smart Technician Ranking:</strong> Active technicians whose specialization matches the complaint category are highlighted with <code>★ Match</code> and sorted by lowest active task count.</li>
+        <li><strong>Controlled Reassignment:</strong> Admins can reassign an <code>ASSIGNED</code> or <code>IN_PROGRESS</code> complaint to a <em>different</em> active technician (logging <code>REASSIGNED</code> with previous assignee context), while redundant same-tech reassignment is blocked.</li>
+        <li><strong>Active Account Verification:</strong> Deactivated technicians cannot be assigned new tasks, cannot log in, and cannot start or resolve work orders.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">3. Custom Exceptions &amp; Overdue SLA Math</h3>
+      <ul>
+        <li><strong>Custom Exception Hierarchy (<code>exception/*</code>):</strong><br/>
+          <code>CampusFixException</code> (base) → <code>ValidationException</code>, <code>AuthenticationException</code>, <code>UnauthorizedException</code>, <code>ResourceNotFoundException</code>, <code>StorageException</code>.</li>
+        <li><strong>Precision SLA Overdue Tracking (<code>java.time</code>):</strong><br/>
+          Computes <code>Duration.between(createdAt, Instant.now())</code> and checks if elapsed time exceeds <code>priority.getResponseTargetHours()</code> (Critical: 24h, High: 48h, Medium: 72h, Low: 168h). Resolved complaints lock elapsed time at <code>resolvedAt</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>4. Service Composition Pattern (<code>ComplaintService.java</code>)</h3>
+  <div class="card" style="margin-bottom:4px;">
+    <ul>
+      <li>Instead of one giant “God class,” <code>ComplaintService</code> uses <strong>OOP Composition</strong> — coordinating <code>ComplaintRepository</code>, <code>PriorityService</code>, <code>DuplicateDetectionService</code>, and <code>AssignmentService</code> while enforcing role visibility scoping on every query.</li>
+    </ul>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 3 Guide</span><span>Page 6 of 10 • Member 3 Concepts</span></div>
+</div>
+
+<!-- ==================== PAGE 7: MEMBER 3 (SCREENSHOTS & VIVA) ==================== -->
+<div class="page">
+  <h3>Member 3 — Screens You Demonstrate</h3>
+  <div class="shot-grid">
+    <div class="shot-box">
+      <img src="../reports/08_technician_tasks.png" alt="Technician Assigned Tasks" />
+      <div class="shot-cap">Screen 4: Technician Queue — Context-Aware Start Work &amp; Mark Resolved Controls</div>
+    </div>
+    <div class="shot-box">
+      <img src="../reports/09_complaint_details.png" alt="Complaint Detail Stepper" />
+      <div class="shot-cap">Screen 5: 4-Step Visual Lifecycle Stepper, Priority Math &amp; Audit History Table</div>
+    </div>
+  </div>
+
+  <h3>Member 3 — Top 4 Teacher Viva Questions &amp; Ready Answers</h3>
+  <div class="qa-card">
+    <div class="qa-q">Q1: Why check permissions in the Service Layer if the Student UI already hides the “Assign” button?</div>
+    <p class="qa-a"><strong>Answer:</strong> Hiding a GUI button is only a visual convenience, not true security. By validating permissions inside <code>AssignmentService</code> and <code>ComplaintService</code> (throwing <code>UnauthorizedException</code>), every entry point — GUI, CLI, or automated test — enforces the exact same security rules.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q2: Can a technician skip <code>IN_PROGRESS</code> and directly mark an <code>ASSIGNED</code> complaint as <code>RESOLVED</code>?</div>
+    <p class="qa-a"><strong>Answer:</strong> No. In <code>ComplaintStatus.canTransitionTo()</code>, <code>ASSIGNED</code> can only transition to <code>IN_PROGRESS</code> (or <code>ASSIGNED</code> upon admin reassignment). Attempting to resolve directly from <code>PENDING</code> or <code>ASSIGNED</code> throws a <code>ValidationException</code> so the audit trail always records when repair work actually started.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q3: How do you avoid mixing up workloads if two technicians share the same full name?</div>
+    <p class="qa-a"><strong>Answer:</strong> Every user record has an immutable UUID (<code>assignedTechnicianId</code>) and a unique sequential code (<code>TECH-101</code>, <code>TECH-102</code>). All task queries, filters, and active workload maps key strictly on the technician’s UUID rather than their display name.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q4: Why did you create custom exceptions extending <code>CampusFixException</code> instead of using standard <code>Exception</code>?</div>
+    <p class="qa-a"><strong>Answer:</strong> Domain-specific exceptions (<code>ValidationException</code>, <code>UnauthorizedException</code>, <code>StorageException</code>) clearly express <em>why</em> an operation failed, keep business contracts clean without cluttering every method signature, and let the UI present clear, user-friendly dialog titles.</p>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 3 Viva Q&amp;A</span><span>Page 7 of 10 • Member 3 Demo &amp; Viva</span></div>
+</div>
+
+<!-- ==================== PAGE 8: MEMBER 4 (EXPLANATION + 2 SCREENSHOTS) ==================== -->
+<div class="page">
+  <div class="member-banner m4">
+    <div>
+      <span class="badge">Member 4 (Part 1 of 2) • Modern Swing UI, Analytics &amp; Deployment</span>
+      <h2>Design-Token GUI, Multithreading, CSV Security &amp; 35 Tests</h2>
+    </div>
+    <div class="time-box"><strong>Speaking Time:</strong> ~2.5 Mins<br/><strong>Pages:</strong> 8 &amp; 9</div>
+  </div>
+
+  <div class="script-box">
+    <div class="script-title">What Member 4 Should Say to the Teacher (Easy Speaking Script)</div>
+    <p>“I will explain our custom Swing UI engineering, background multithreading, live analytics with secure CSV export, and our automated test &amp; deployment pipeline. We built <code>UITheme.java</code> with modern slate-and-indigo design tokens, HiDPI scaling, and direct-painted 2D anti-aliased pill badges inside <code>ModernTable</code>. To keep the GUI responsive, heavy operations like 65,536-iteration PBKDF2 hashing and disk writes run on background threads via <strong><code>SwingWorker</code></strong> rather than blocking the Event Dispatch Thread. For reporting, <code>ReportService</code> generates 6 real-time operational breakdowns and exports RFC-4180 CSVs hardened against <strong>spreadsheet formula injection</strong>. Finally, <code>TestRunner.java</code> runs 35 automated tests, and <code>deploy.bat</code> builds a runnable JAR, Portable ZIP, and standalone Windows <code>CampusFix.exe</code> in one command.”</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">1. Non-Blocking Swing &amp; Custom 2D Renderers</h3>
+      <ul>
+        <li><strong><code>SwingWorker</code> EDT Isolation:</strong> Cryptographic hashing, file persistence, and CSV exports run in <code>doInBackground()</code>; UI updates happen strictly in <code>done()</code> on the EDT so the app never freezes.</li>
+        <li><strong>Direct-Painted <code>PillBadge</code> Cells:</strong> <code>ModernTable</code> paints anti-aliased rounded status/priority pills directly via <code>Graphics2D</code> and installs domain comparators (sorting Priority by urgency score <code>1..4</code>, not alphabetically!).</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3 style="margin-top:0;">2. CSV Formula Defense, 35 Tests &amp; Packaging</h3>
+      <ul>
+        <li><strong>Spreadsheet Formula-Injection Defense:</strong> <code>CsvExportUtil</code> prefixes cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, <code>\r</code>, or <code>\n</code> with <code>'</code> so payloads like <code>=CMD|'/C calc'!A0</code> cannot execute in Excel!</li>
+        <li><strong>35 Isolated Automated Tests:</strong> <code>TestRunner</code> verifies auth, RBAC, priority math, duplicates, corrupt-file quarantine, and full E2E workflows in a temp directory.</li>
+        <li><strong>One-Go Deployment (<code>deploy.bat</code>):</strong> Produces <code>CampusFix-1.0.0.jar</code>, <code>Portable.zip</code>, and self-contained <code>CampusFix.exe</code> (via JDK <code>jpackage</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="shot-grid" style="margin-bottom:4px;">
+    <div class="shot-box">
+      <img src="../reports/05_admin_dashboard.png" alt="Administrator Dashboard" />
+      <div class="shot-cap">Screen 6: Administrator Dashboard — 6 Live KPI Cards &amp; Category/Priority SLA Charts</div>
+    </div>
+    <div class="shot-box">
+      <img src="../reports/06_admin_all_complaints.png" alt="Admin All Complaints" />
+      <div class="shot-cap">Screen 7: Multi-Criteria Search, Technician/Overdue Filters &amp; Full Action Toolbar</div>
+    </div>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 4 Guide</span><span>Page 8 of 10 • Member 4 Concepts</span></div>
+</div>
+
+<!-- ==================== PAGE 9: MEMBER 4 (REPORTS SCREENSHOT & VIVA) ==================== -->
+<div class="page">
+  <h3>Member 4 — Analytics &amp; CSV Export Screen You Demonstrate</h3>
+  <div class="shot-single">
+    <div class="shot-box">
+      <img src="../reports/07_admin_reports.png" alt="Reports and CSV Export" />
+      <div class="shot-cap">Screen 8: Live Analytics Hub — Category, Priority, Status, Technician Workload &amp; Formula-Safe UTF-8 CSV Exports</div>
+    </div>
+  </div>
+
+  <h3>Member 4 — Top 4 Teacher Viva Questions &amp; Ready Answers</h3>
+  <div class="qa-card">
+    <div class="qa-q">Q1: What happens if you run PBKDF2 password hashing or disk I/O directly inside a button’s <code>ActionListener</code>?</div>
+    <p class="qa-a"><strong>Answer:</strong> In Java Swing, <code>ActionListener</code> executes on the single Event Dispatch Thread (EDT), which is also responsible for painting the window and handling mouse clicks. Running slow hashing or disk I/O on the EDT freezes the UI. Wrapping those calls in <code>SwingWorker</code> offloads the work to a background thread pool while keeping all Swing component updates thread-safe on the EDT.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q2: How does clicking the “Priority” table header sort <code>Critical &gt; High &gt; Medium &gt; Low</code> instead of alphabetically?</div>
+    <p class="qa-a"><strong>Answer:</strong> Our <code>DefaultTableModel</code> overrides <code>getColumnClass()</code> to return <code>Priority.class</code>, and <code>ModernTable.enableDefaultSorting()</code> registers a custom <code>Comparator.comparingInt(Priority::getScore)</code> on <code>TableRowSorter</code> so sorting uses numerical urgency scores (<code>1..4</code>) rather than string alphabetical order.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q3: What is CSV Formula Injection and how did you prevent it in <code>CsvExportUtil.java</code>?</div>
+    <p class="qa-a"><strong>Answer:</strong> Spreadsheet apps like Excel treat cells beginning with <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code> as executable formulas. If a malicious user submits a complaint title starting with <code>=CMD|...</code>, opening the CSV could execute commands. Our <code>escapeCell()</code> method prepends a neutralizing single quote (<code>'</code>) and wraps commas, quotes, and newlines per RFC-4180.</p>
+  </div>
+  <div class="qa-card">
+    <div class="qa-q">Q4: Can CampusFix run on our teacher’s Windows computer even if Java is not installed on it?</div>
+    <p class="qa-a"><strong>Answer:</strong> Yes! Our <code>deploy.bat</code> script uses OpenJDK’s built-in <code>jpackage</code> tool to generate <code>dist\CampusFix\CampusFix.exe</code> with a self-contained Java runtime bundled right inside the folder, alongside the cross-platform <code>CampusFix-1.0.0.jar</code> and <code>Portable.zip</code> for macOS and Linux.</p>
+  </div>
+  <div class="page-tag"><span>CampusFix – Member 4 Viva Q&amp;A</span><span>Page 9 of 10 • Member 4 Demo &amp; Viva</span></div>
+</div>
+
+<!-- ==================== PAGE 10: STEP-BY-STEP LIVE DEMO PLAYBOOK ==================== -->
+<div class="page">
+  <div class="member-banner demo-banner">
+    <div>
+      <span class="badge">Live Classroom Demonstration Playbook</span>
+      <h2>5-Minute Step-by-Step Demo Script for All 4 Members</h2>
+    </div>
+    <div class="time-box"><strong>Total Demo:</strong> ~5 Mins<br/><strong>Smooth Handoffs</strong></div>
+  </div>
+
+  <div class="card">
+    <strong>10-Second Pre-Presentation Check:</strong>
+    <ul>
+      <li>Double-click <code>run.bat</code> in <code>D:\java project</code> (or <code>dist\CampusFix\CampusFix.exe</code>) to open the application.</li>
+      <li><em>Want to demo the fresh First-Launch Setup screen?</em> Keep <code>data\users\</code> and <code>data\complaints\</code> empty before starting so the app opens straight into <strong>Initial Administrator Setup</strong>!</li>
+    </ul>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div>
+      <strong>Member 1 — First-Launch Admin Setup &amp; Technician Onboarding (1 min)</strong><br/>
+      On <em>Initial Administrator Setup</em>, keep username <code>admin</code>, enter Full Name <code>Dr. Priya Nair</code>, type password <code>Admin@123</code> twice, and click <strong>Complete Administrator Setup</strong>. In the left sidebar, open <strong>Technicians → + Register Technician</strong>, register <code>rajesh_elec</code> (<code>Rajesh Kumar</code>, Code <code>TECH-101</code>, Specialization <code>Electrical</code>, Password <code>Tech@123</code>), then click <strong>Sign Out</strong>.
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num" style="background:#0284C7;">2</div>
+    <div>
+      <strong>Member 2 — Student Registration, Live Priority Scoring &amp; Duplicate Warning (1.5 mins)</strong><br/>
+      Click <strong>Create Account</strong> on Sign In and register <code>arun_cs</code> (<code>Arun Patel</code>, Dept <code>CSE</code>, Password <code>Student@123</code>). Click <strong>+ Submit New Complaint</strong>: enter Title <code>Server Room Switchboard Spark</code>, Category <code>Electrical</code>, Location <code>CS Block - Lab 3</code>, Severity <code>High</code>. Point out the live priority banner showing <strong>Critical (24h target)</strong> (base score 3 + 1 electrical risk bonus = 4) and submit! Next, click <strong>+ Submit New Complaint</strong> again with Category <code>Electrical</code> and Location <code>cs block, lab 3!</code> — show the teacher the <strong>7-Day Potential Duplicate Warning</strong> dialog!
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num" style="background:#059669;">3</div>
+    <div>
+      <strong>Member 3 — Smart Technician Dispatch &amp; 4-Stage Repair Workflow (1.5 mins)</strong><br/>
+      Sign in as <code>admin</code>, open <strong>All Complaints</strong>, select the complaint, click <strong>Assign / Reassign</strong>, and highlight <code>Rajesh Kumar [Electrical] ★ Match — Active Tasks: 0</code>. Confirm assignment! Sign out, sign in as <code>rajesh_elec</code>, open <strong>Assigned Tasks</strong>, select the row, click <strong>Start Work</strong> (<code>ASSIGNED → IN_PROGRESS</code>), then click <strong>Mark Resolved</strong> and enter notes: <code>Replaced faulty MCB breaker and insulated wiring harness.</code> Double-click the row to showcase the <strong>4-Step Green Completed Lifecycle Stepper &amp; Audit Trail</strong>!
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num" style="background:#D97706;">4</div>
+    <div>
+      <strong>Member 4 — Live Analytics, Formula-Safe CSV Export &amp; 35 Automated Tests (1 min)</strong><br/>
+      Sign back in as <code>admin</code>, open <strong>Duplicate Review</strong> and <strong>Reports &amp; Export</strong> to show all 6 live charts and metrics. Click <strong>Export Full CSV</strong> to save the report to <code>reports\</code>. Finally, run <code>test.bat</code> in a terminal inside <code>D:\java project</code> to show <strong><code>RESULTS: 35 / 35 Passed (0 Failed)</code></strong> live!
+    </div>
+  </div>
+
+  <div class="card" style="background:#ECFDF5;border-color:#A7F3D0;margin-top:8px;">
+    <strong style="color:#065F46;">One-Go Commands in <code>D:\java project</code>:</strong>
+    <ul style="color:#064E3B;margin-top:3px;">
+      <li><code>run.bat</code> — Auto-compiles (if needed) and launches the CampusFix Desktop GUI.</li>
+      <li><code>test.bat</code> — Cleanly compiles with <code>-Xlint:all</code> and runs all <strong>35 automated tests</strong>.</li>
+      <li><code>deploy.bat</code> — One-go release build producing <code>dist\CampusFix-1.0.0.jar</code>, <code>dist\CampusFix-1.0.0-Portable.zip</code>, <code>dist\SHA256SUMS.txt</code>, and standalone Windows <code>dist\CampusFix\CampusFix.exe</code>.</li>
+    </ul>
+  </div>
+  <div class="page-tag"><span>CampusFix v1.0.0 • Department of Computer Science &amp; Engineering</span><span>Page 10 of 10 • Live Demo Script</span></div>
+</div>
+
+</body>
+</html>

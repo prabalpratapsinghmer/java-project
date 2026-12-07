@@ -250,7 +250,7 @@ public final class UITheme {
             UIManager.put("ToolTip.background", SIDEBAR_BG);
             UIManager.put("ToolTip.foreground", Color.WHITE);
             UIManager.put("ToolTip.font", FONT_SMALL);
-            UIManager.put("ToolTip.border", BorderFactory.createEmptyBorder(4, 8, 4, 8));
+            UIManager.put("ToolTip.border", BorderFactory.createEmptyBorder(s(5), s(9), s(5), s(9)));
         } catch (Exception e) {
             System.err.println("[CampusFix] Warning: Could not configure Swing Look & Feel: " + e.getMessage());
         }
@@ -282,7 +282,7 @@ public final class UITheme {
             }
         };
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(padVertical, padHorizontal, padVertical, padHorizontal));
+        panel.setBorder(BorderFactory.createEmptyBorder(s(padVertical), s(padHorizontal), s(padVertical), s(padHorizontal)));
         return panel;
     }
 
@@ -355,7 +355,7 @@ public final class UITheme {
                 arrow.setBorder(BorderFactory.createEmptyBorder());
                 arrow.setFocusable(false);
                 arrow.setContentAreaFilled(false);
-                arrow.setPreferredSize(new Dimension(26, 36));
+                arrow.setPreferredSize(new Dimension(s(26), s(36)));
                 return arrow;
             }
         });
@@ -425,7 +425,7 @@ public final class UITheme {
 
     private static void applyModernScrollBar(JScrollBar bar) {
         if (bar == null) return;
-        bar.setPreferredSize(new Dimension(10, 10));
+        bar.setPreferredSize(new Dimension(s(10), s(10)));
         bar.setUI(new BasicScrollBarUI() {
             @Override
             protected void configureScrollBarColors() {
@@ -543,12 +543,12 @@ public final class UITheme {
      * Creates a clean metric bar row for visual breakdowns in reports and dashboards.
      */
     public static JPanel createMetricBarRow(String label, long count, long maxCount, Color barColor) {
-        JPanel row = new JPanel(new BorderLayout(0, 4));
+        JPanel row = new JPanel(new BorderLayout(0, s(4)));
         row.setOpaque(false);
-        row.setBorder(BorderFactory.createEmptyBorder(5, 2, 5, 2));
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        row.setBorder(BorderFactory.createEmptyBorder(s(5), s(2), s(5), s(2)));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, s(44)));
 
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout(s(8), 0));
         top.setOpaque(false);
 
         JLabel nameLbl = new JLabel(label);
@@ -558,8 +558,9 @@ public final class UITheme {
         JLabel valLbl = new JLabel(String.valueOf(count));
         valLbl.setFont(FONT_SMALL_BOLD);
         valLbl.setForeground(TEXT_PRIMARY);
+        valLbl.setBorder(BorderFactory.createEmptyBorder(0, s(4), 0, s(2)));
 
-        top.add(nameLbl, BorderLayout.WEST);
+        top.add(nameLbl, BorderLayout.CENTER);
         top.add(valLbl, BorderLayout.EAST);
 
         double ratio = maxCount > 0 ? Math.min(1.0, (double) count / maxCount) : 0.0;
@@ -584,7 +585,7 @@ public final class UITheme {
             }
         };
         barTrack.setOpaque(false);
-        barTrack.setPreferredSize(new Dimension(100, 7));
+        barTrack.setPreferredSize(new Dimension(s(100), s(7)));
 
         row.add(top, BorderLayout.NORTH);
         row.add(barTrack, BorderLayout.SOUTH);

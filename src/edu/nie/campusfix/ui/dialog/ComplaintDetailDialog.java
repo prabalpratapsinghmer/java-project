@@ -83,11 +83,11 @@ public class ComplaintDetailDialog extends JDialog {
         idRow.setOpaque(false);
         idRow.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel idLbl = new JLabel("ID: " + complaint.getId() + "   ");
+        JLabel idLbl = new JLabel("Ref " + complaint.getDisplayId() + "  •  UUID: " + complaint.getId() + "   ");
         idLbl.setFont(UITheme.FONT_MONO);
         idLbl.setForeground(UITheme.TEXT_MUTED);
 
-        ModernButton copyBtn = new ModernButton("Copy ID", ModernButton.Style.GHOST);
+        ModernButton copyBtn = new ModernButton("Copy ID", ModernButton.Style.GHOST, true);
         copyBtn.setPreferredSize(new Dimension(UITheme.s(88), UITheme.s(28)));
         copyBtn.addActionListener(e -> {
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(complaint.getId()), null);
@@ -175,12 +175,16 @@ public class ComplaintDetailDialog extends JDialog {
         }
 
         String explanation = priorityService.explainCalculation(complaint.getSeverity(), complaint.getCategory());
-        JPanel ruleBanner = new JPanel(new BorderLayout());
+        JPanel ruleBanner = new JPanel(new BorderLayout(UITheme.s(8), 0));
         ruleBanner.setBackground(UITheme.PRIMARY_SOFT);
-        ruleBanner.setBorder(BorderFactory.createEmptyBorder(7, 10, 7, 10));
-        JLabel expLbl = new JLabel("<html><b>Priority Calculation Rule:</b> " + escapeHtml(explanation) + "</html>");
+        ruleBanner.setBorder(BorderFactory.createEmptyBorder(UITheme.s(7), UITheme.s(10), UITheme.s(7), UITheme.s(10)));
+        JLabel expTitleLbl = new JLabel("Priority Calculation Rule:");
+        expTitleLbl.setFont(UITheme.FONT_SMALL_BOLD);
+        expTitleLbl.setForeground(UITheme.PRIMARY);
+        JLabel expLbl = new JLabel(explanation);
         expLbl.setFont(UITheme.FONT_SMALL);
         expLbl.setForeground(UITheme.PRIMARY);
+        ruleBanner.add(expTitleLbl, BorderLayout.WEST);
         ruleBanner.add(expLbl, BorderLayout.CENTER);
 
         gbc.gridx = 0;
@@ -231,38 +235,45 @@ public class ComplaintDetailDialog extends JDialog {
         auditTitle.setForeground(UITheme.TEXT_MUTED);
         auditCard.add(auditTitle, BorderLayout.NORTH);
 
-        String[] cols = {"Timestamp", "Action", "Actor", "Actor ID", "Notes"};
+        String[] cols = {"Timestamp", "Action", "Actor", "Actor Ref", "Notes"};
         DefaultTableModel model = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
+            @Override
+            public Class<?> getColumnClass(int col) {
+                if (col == 3) return ModernTable.IdBadgeValue.class;
+                return String.class;
+            }
         };
 
         for (ComplaintHistoryEntry entry : history) {
-            String shortActorId = entry.getActorId().length() > 8
-                    ? entry.getActorId().substring(0, 8)
-                    : entry.getActorId();
+            String cleanActor = entry.getActorId().replace("-", "").toUpperCase(java.util.Locale.ROOT);
+            String shortActorId = "#" + (cleanActor.length() > 6 ? cleanActor.substring(0, 6) : cleanActor);
             model.addRow(new Object[]{
                     FORMATTER.format(entry.getTimestamp()),
                     entry.getActionType().getDisplayName(),
                     entry.getActorName(),
-                    shortActorId,
+                    new ModernTable.IdBadgeValue(shortActorId, entry.getActorId()),
                     entry.getNotes()
             });
         }
 
         ModernTable auditTable = new ModernTable(model);
         auditTable.setRowHeight(UITheme.s(38));
-        auditTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(145));
-        auditTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(130));
-        auditTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(120));
-        auditTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(75));
-        auditTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(230));
+        auditTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(168));
+        auditTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(155));
+        auditTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(128));
+        auditTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(86));
+        auditTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(235));
+
+        int visibleRows = Math.max(3, Math.min(5, history.size()));
+        int auditHeight = UITheme.s(42) + visibleRows * UITheme.s(38) + UITheme.s(6);
 
         JScrollPane scrollTable = new JScrollPane(auditTable);
         UITheme.styleScrollPane(scrollTable);
-        scrollTable.setPreferredSize(new Dimension(UITheme.s(200), UITheme.s(175)));
+        scrollTable.setPreferredSize(new Dimension(UITheme.s(200), auditHeight));
         auditCard.add(scrollTable, BorderLayout.CENTER);
         contentPanel.add(auditCard);
 
@@ -292,8 +303,9 @@ public class ComplaintDetailDialog extends JDialog {
 
         for (int i = 0; i < stages.length; i++) {
             final int stepNum = i + 1;
-            final boolean completed = i < currentIdx;
-            final boolean active = i == currentIdx;
+            final boolean isTerminalResolved = (currentStatus == ComplaintStatus.RESOLVED);
+            final boolean completed = isTerminalResolved ? (i <= currentIdx) : (i < currentIdx);
+            final boolean active = !isTerminalResolved && (i == currentIdx);
             final ComplaintStatus stage = stages[i];
 
             JPanel stepPanel = new JPanel(new BorderLayout(0, 4)) {
