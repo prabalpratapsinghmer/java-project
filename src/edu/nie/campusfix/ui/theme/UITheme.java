@@ -42,26 +42,26 @@ import java.awt.event.FocusEvent;
  */
 public final class UITheme {
 
-    // Primary Brand Colors
-    public static final Color PRIMARY = new Color(0x4F, 0x46, 0xE5);          // Indigo 600
-    public static final Color PRIMARY_HOVER = new Color(0x43, 0x38, 0xCA);    // Indigo 700
-    public static final Color PRIMARY_ACTIVE = new Color(0x37, 0x30, 0xA3);   // Indigo 800
-    public static final Color PRIMARY_SOFT = new Color(0xEE, 0xF2, 0xFF);     // Indigo 50
+    // Primary Brand Colors (Enterprise Blue)
+    public static final Color PRIMARY = new Color(0x25, 0x63, 0xEB);          // Blue 600
+    public static final Color PRIMARY_HOVER = new Color(0x1D, 0x4E, 0xD8);    // Blue 700
+    public static final Color PRIMARY_ACTIVE = new Color(0x1E, 0x40, 0xAF);   // Blue 800
+    public static final Color PRIMARY_SOFT = new Color(0xEF, 0xF6, 0xFF);     // Blue 50
 
     // Neutral / Canvas Colors
-    public static final Color BG_CANVAS = new Color(0xF8, 0xFA, 0xFC);        // Slate 50
+    public static final Color BG_CANVAS = new Color(0xF6, 0xF8, 0xFA);        // Neutral Canvas
     public static final Color BG_CARD = Color.WHITE;
-    public static final Color BG_SUBTLE = new Color(0xF1, 0xF5, 0xF9);        // Slate 100
-    public static final Color BORDER_CARD = new Color(0xE2, 0xE8, 0xF0);      // Slate 200
-    public static final Color BORDER_INPUT = new Color(0xCB, 0xD5, 0xE1);     // Slate 300
+    public static final Color BG_SUBTLE = new Color(0xF3, 0xF4, 0xF6);        // Gray 100
+    public static final Color BORDER_CARD = new Color(0xE5, 0xE7, 0xEB);      // Gray 200
+    public static final Color BORDER_INPUT = new Color(0xD1, 0xD5, 0xDB);     // Gray 300
 
-    // Dark Slate Sidebar & Brand Panel Palette
-    public static final Color SIDEBAR_BG = new Color(0x0F, 0x17, 0x2A);       // Slate 900
-    public static final Color SIDEBAR_HOVER = new Color(0x1E, 0x29, 0x3B);    // Slate 800
-    public static final Color SIDEBAR_ACTIVE = new Color(0x1E, 0x29, 0x3B);   // Slate 800
-    public static final Color SIDEBAR_BORDER = new Color(0x33, 0x41, 0x55);   // Slate 700
-    public static final Color SIDEBAR_TEXT = new Color(0xCB, 0xD5, 0xE1);     // Slate 300
-    public static final Color SIDEBAR_MUTED = new Color(0x94, 0xA3, 0xB8);    // Slate 400
+    // Dark Neutral Sidebar Palette
+    public static final Color SIDEBAR_BG = new Color(0x11, 0x18, 0x27);       // Gray 900
+    public static final Color SIDEBAR_HOVER = new Color(0x1F, 0x29, 0x37);    // Gray 800
+    public static final Color SIDEBAR_ACTIVE = new Color(0x1F, 0x29, 0x37);   // Gray 800
+    public static final Color SIDEBAR_BORDER = new Color(0x37, 0x41, 0x51);   // Gray 700
+    public static final Color SIDEBAR_TEXT = new Color(0xD1, 0xD5, 0xDB);     // Gray 300
+    public static final Color SIDEBAR_MUTED = new Color(0x9C, 0xA3, 0xAF);    // Gray 400
     public static final Color SIDEBAR_TEXT_ACTIVE = Color.WHITE;
 
     // Text Colors
@@ -149,18 +149,37 @@ public final class UITheme {
         return (int) Math.round(px * UI_SCALE);
     }
 
-    // Typography Scale (generous, high-readability desktop sizes)
-    public static final Font FONT_HERO = new Font(Font.SANS_SERIF, Font.BOLD, s(32));
-    public static final Font FONT_TITLE = new Font(Font.SANS_SERIF, Font.BOLD, s(24));
-    public static final Font FONT_SUBTITLE = new Font(Font.SANS_SERIF, Font.BOLD, s(18));
-    public static final Font FONT_SECTION = new Font(Font.SANS_SERIF, Font.BOLD, s(16));
-    public static final Font FONT_REGULAR = new Font(Font.SANS_SERIF, Font.PLAIN, s(15));
-    public static final Font FONT_BOLD = new Font(Font.SANS_SERIF, Font.BOLD, s(15));
-    public static final Font FONT_SMALL = new Font(Font.SANS_SERIF, Font.PLAIN, s(13));
-    public static final Font FONT_SMALL_BOLD = new Font(Font.SANS_SERIF, Font.BOLD, s(13));
-    public static final Font FONT_BADGE = new Font(Font.SANS_SERIF, Font.BOLD, s(12));
-    public static final Font FONT_METRIC = new Font(Font.SANS_SERIF, Font.BOLD, s(30));
-    public static final Font FONT_MONO = new Font(Font.MONOSPACED, Font.PLAIN, s(13));
+    // Native-feeling UI font families with clean cross-platform fallback
+    private static final String UI_FONT_FAMILY = resolveFontFamily("Segoe UI", Font.SANS_SERIF);
+    private static final String MONO_FONT_FAMILY = resolveFontFamily("Consolas", Font.MONOSPACED);
+
+    private static String resolveFontFamily(String preferred, String fallback) {
+        try {
+            String[] available = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getAvailableFontFamilyNames();
+            for (String name : available) {
+                if (name.equalsIgnoreCase(preferred)) {
+                    return name;
+                }
+            }
+        } catch (Exception ignored) {
+            // Headless or restricted environment
+        }
+        return fallback;
+    }
+
+    // Typography Scale
+    public static final Font FONT_HERO = new Font(UI_FONT_FAMILY, Font.BOLD, s(28));
+    public static final Font FONT_TITLE = new Font(UI_FONT_FAMILY, Font.BOLD, s(21));
+    public static final Font FONT_SUBTITLE = new Font(UI_FONT_FAMILY, Font.BOLD, s(16));
+    public static final Font FONT_SECTION = new Font(UI_FONT_FAMILY, Font.BOLD, s(15));
+    public static final Font FONT_REGULAR = new Font(UI_FONT_FAMILY, Font.PLAIN, s(14));
+    public static final Font FONT_BOLD = new Font(UI_FONT_FAMILY, Font.BOLD, s(14));
+    public static final Font FONT_SMALL = new Font(UI_FONT_FAMILY, Font.PLAIN, s(12));
+    public static final Font FONT_SMALL_BOLD = new Font(UI_FONT_FAMILY, Font.BOLD, s(12));
+    public static final Font FONT_BADGE = new Font(UI_FONT_FAMILY, Font.BOLD, s(11));
+    public static final Font FONT_METRIC = new Font(UI_FONT_FAMILY, Font.BOLD, s(28));
+    public static final Font FONT_MONO = new Font(MONO_FONT_FAMILY, Font.PLAIN, s(12));
 
     private UITheme() {
         // Utility
@@ -494,7 +513,14 @@ public final class UITheme {
     }
 
     /**
-     * Creates a consistent page section header with title and muted subtitle.
+     * Creates a clean title-only page header.
+     */
+    public static JPanel createPageHeader(String title) {
+        return createPageHeader(title, null);
+    }
+
+    /**
+     * Creates a consistent page section header with title and optional muted subtitle.
      */
     public static JPanel createPageHeader(String title, String subtitle) {
         JPanel header = new JPanel(new BorderLayout(0, 3));
@@ -503,13 +529,14 @@ public final class UITheme {
         JLabel titleLbl = new JLabel(title);
         titleLbl.setFont(FONT_TITLE);
         titleLbl.setForeground(TEXT_PRIMARY);
-
-        JLabel subLbl = new JLabel(subtitle);
-        subLbl.setFont(FONT_SMALL);
-        subLbl.setForeground(TEXT_MUTED);
-
         header.add(titleLbl, BorderLayout.NORTH);
-        header.add(subLbl, BorderLayout.SOUTH);
+
+        if (subtitle != null && !subtitle.isBlank()) {
+            JLabel subLbl = new JLabel(subtitle);
+            subLbl.setFont(FONT_SMALL);
+            subLbl.setForeground(TEXT_MUTED);
+            header.add(subLbl, BorderLayout.SOUTH);
+        }
         return header;
     }
 
@@ -545,19 +572,19 @@ public final class UITheme {
     public static JPanel createMetricBarRow(String label, long count, long maxCount, Color barColor) {
         JPanel row = new JPanel(new BorderLayout(0, s(4)));
         row.setOpaque(false);
-        row.setBorder(BorderFactory.createEmptyBorder(s(5), s(2), s(5), s(2)));
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, s(44)));
+        row.setBorder(BorderFactory.createEmptyBorder(s(3), s(2), s(4), s(2)));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, s(36)));
 
         JPanel top = new JPanel(new BorderLayout(s(8), 0));
         top.setOpaque(false);
 
         JLabel nameLbl = new JLabel(label);
-        nameLbl.setFont(FONT_SMALL_BOLD);
+        nameLbl.setFont(FONT_SMALL);
         nameLbl.setForeground(TEXT_SECONDARY);
 
         JLabel valLbl = new JLabel(String.valueOf(count));
         valLbl.setFont(FONT_SMALL_BOLD);
-        valLbl.setForeground(TEXT_PRIMARY);
+        valLbl.setForeground(count > 0 ? TEXT_PRIMARY : TEXT_SUBTLE);
         valLbl.setBorder(BorderFactory.createEmptyBorder(0, s(4), 0, s(2)));
 
         top.add(nameLbl, BorderLayout.CENTER);
@@ -585,7 +612,7 @@ public final class UITheme {
             }
         };
         barTrack.setOpaque(false);
-        barTrack.setPreferredSize(new Dimension(s(100), s(7)));
+        barTrack.setPreferredSize(new Dimension(s(100), s(5)));
 
         row.add(top, BorderLayout.NORTH);
         row.add(barTrack, BorderLayout.SOUTH);

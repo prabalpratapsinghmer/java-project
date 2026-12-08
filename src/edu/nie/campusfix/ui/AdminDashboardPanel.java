@@ -374,10 +374,7 @@ public class AdminDashboardPanel extends JPanel {
         // Top Header + Primary Action
         JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
-        headerRow.add(UITheme.createPageHeader(
-                "Administrator Dashboard",
-                "Real-time campus maintenance overview, priority distribution, and operational alerts."
-        ), BorderLayout.CENTER);
+        headerRow.add(UITheme.createPageHeader("Overview"), BorderLayout.CENTER);
 
         JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         topActions.setOpaque(false);
@@ -408,32 +405,32 @@ public class AdminDashboardPanel extends JPanel {
         // Center: Category & Priority Breakdowns
         JPanel chartsGrid = new JPanel(new GridLayout(1, 2, 16, 0));
         chartsGrid.setOpaque(false);
-        chartsGrid.add(wrapBreakdownCard("COMPLAINTS BY CATEGORY", ovCategoryPanel));
-        chartsGrid.add(wrapBreakdownCard("COMPLAINTS BY PRIORITY (SLA TARGETS)", ovPriorityPanel));
+        chartsGrid.add(wrapBreakdownCard("BY CATEGORY", ovCategoryPanel));
+        chartsGrid.add(wrapBreakdownCard("BY PRIORITY", ovPriorityPanel));
         panel.add(chartsGrid, BorderLayout.CENTER);
 
-        // Bottom: Quick Action Attention Bar
-        JPanel attentionCard = UITheme.createCardPanel(12, 18);
-        attentionCard.setLayout(new BorderLayout(0, 10));
-        ovAttentionLabel.setFont(UITheme.FONT_REGULAR);
-        ovAttentionLabel.setForeground(UITheme.TEXT_SECONDARY);
-        attentionCard.add(ovAttentionLabel, BorderLayout.NORTH);
+        // Bottom: Clean Summary & Navigation Bar
+        JPanel attentionCard = UITheme.createCardPanel(12, 16);
+        attentionCard.setLayout(new BorderLayout(16, 0));
+        ovAttentionLabel.setFont(UITheme.FONT_SMALL);
+        ovAttentionLabel.setForeground(UITheme.TEXT_MUTED);
+        attentionCard.add(ovAttentionLabel, BorderLayout.WEST);
 
         JPanel quickBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         quickBtns.setOpaque(false);
-        ModernButton allBtn = new ModernButton("Manage Complaints", ModernButton.Style.PRIMARY);
+        ModernButton allBtn = new ModernButton("All Complaints", ModernButton.Style.SECONDARY, true);
         allBtn.addActionListener(e -> navigateTo(VIEW_ALL_COMPLAINTS));
-        ModernButton overdueBtn = new ModernButton("Overdue Queue", ModernButton.Style.DANGER);
+        ModernButton overdueBtn = new ModernButton("Overdue Queue", ModernButton.Style.SECONDARY, true);
         overdueBtn.addActionListener(e -> navigateTo(VIEW_OVERDUE));
-        ModernButton dupBtn = new ModernButton("Duplicate Review", ModernButton.Style.SECONDARY);
+        ModernButton dupBtn = new ModernButton("Duplicates", ModernButton.Style.SECONDARY, true);
         dupBtn.addActionListener(e -> navigateTo(VIEW_DUPLICATES));
-        ModernButton repBtn = new ModernButton("Reports & CSV", ModernButton.Style.SUCCESS);
+        ModernButton repBtn = new ModernButton("Reports", ModernButton.Style.SECONDARY, true);
         repBtn.addActionListener(e -> navigateTo(VIEW_REPORTS));
         quickBtns.add(allBtn);
         quickBtns.add(overdueBtn);
         quickBtns.add(dupBtn);
         quickBtns.add(repBtn);
-        attentionCard.add(quickBtns, BorderLayout.SOUTH);
+        attentionCard.add(quickBtns, BorderLayout.EAST);
 
         panel.add(attentionCard, BorderLayout.SOUTH);
         return panel;
@@ -447,10 +444,7 @@ public class AdminDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        panel.add(UITheme.createPageHeader(
-                "All Campus Complaints",
-                "Search, filter by category/priority/status/technician/overdue, sort columns, and dispatch technicians."
-        ), BorderLayout.NORTH);
+        panel.add(UITheme.createPageHeader("All Complaints"), BorderLayout.NORTH);
 
         JPanel card = UITheme.createCardPanel(14, 16);
         card.setLayout(new BorderLayout(0, 10));
@@ -561,7 +555,7 @@ public class AdminDashboardPanel extends JPanel {
         ModernButton startWorkBtn = new ModernButton("Start Work", ModernButton.Style.SECONDARY, true);
         startWorkBtn.addActionListener(e -> handleAdminStartWork(complaintsTable, currentComplaints));
 
-        ModernButton resolveWorkBtn = new ModernButton("Mark Resolved", ModernButton.Style.SUCCESS, true);
+        ModernButton resolveWorkBtn = new ModernButton("Mark Resolved", ModernButton.Style.SECONDARY, true);
         resolveWorkBtn.addActionListener(e -> handleAdminResolveComplaint(complaintsTable, currentComplaints));
 
         ModernButton refreshBtn = new ModernButton("Refresh", ModernButton.Style.SECONDARY, true);
@@ -608,10 +602,7 @@ public class AdminDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        panel.add(UITheme.createPageHeader(
-                "Potential Duplicate Complaints",
-                "Unresolved complaints matching the same category and normalized location within a 7-day rolling window."
-        ), BorderLayout.NORTH);
+        panel.add(UITheme.createPageHeader("Potential Duplicates"), BorderLayout.NORTH);
 
         JPanel card = UITheme.createCardPanel(14, 16);
         card.setLayout(new BorderLayout(0, 10));
@@ -658,10 +649,7 @@ public class AdminDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        panel.add(UITheme.createPageHeader(
-                "Overdue Complaints Queue",
-                "Unresolved complaints exceeding project-defined response targets (Critical 24h, High 48h, Medium 72h, Low 7d)."
-        ), BorderLayout.NORTH);
+        panel.add(UITheme.createPageHeader("Overdue Queue"), BorderLayout.NORTH);
 
         JPanel card = UITheme.createCardPanel(14, 16);
         card.setLayout(new BorderLayout(0, 10));
@@ -693,7 +681,7 @@ public class AdminDashboardPanel extends JPanel {
         viewBtn.addActionListener(e -> openDetailsFor(overdueTable, currentOverdueList));
         ModernButton assignBtn = new ModernButton("Assign / Reassign", ModernButton.Style.PRIMARY);
         assignBtn.addActionListener(e -> handleAssignTechnician(overdueTable, currentOverdueList));
-        ModernButton exportBtn = new ModernButton("Export Overdue CSV", ModernButton.Style.SUCCESS);
+        ModernButton exportBtn = new ModernButton("Export CSV", ModernButton.Style.SECONDARY);
         exportBtn.addActionListener(e -> handleExportCsv(ExportType.OVERDUE));
         ModernButton refreshBtn = new ModernButton("Refresh", ModernButton.Style.SECONDARY);
         refreshBtn.addActionListener(e -> refreshOverdue());
@@ -731,10 +719,7 @@ public class AdminDashboardPanel extends JPanel {
 
         JPanel topBar = new JPanel(new BorderLayout(UITheme.s(16), 0));
         topBar.setOpaque(false);
-        topBar.add(UITheme.createPageHeader(
-                "Technician Management",
-                "Create maintenance technician accounts, monitor active workloads, and manage availability."
-        ), BorderLayout.CENTER);
+        topBar.add(UITheme.createPageHeader("Technicians"), BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         actions.setOpaque(false);
@@ -777,16 +762,13 @@ public class AdminDashboardPanel extends JPanel {
 
         JPanel topBar = new JPanel(new BorderLayout(UITheme.s(16), 0));
         topBar.setOpaque(false);
-        topBar.add(UITheme.createPageHeader(
-                "Complaint Reports & Analytics",
-                "Live metrics from stored records with formula-safe UTF-8 CSV export."
-        ), BorderLayout.CENTER);
+        topBar.add(UITheme.createPageHeader("Reports"), BorderLayout.CENTER);
 
         JPanel exportBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         exportBtns.setOpaque(false);
-        ModernButton expAllBtn = new ModernButton("Export Full CSV", ModernButton.Style.SUCCESS, true);
+        ModernButton expAllBtn = new ModernButton("Export Full CSV", ModernButton.Style.PRIMARY, true);
         expAllBtn.addActionListener(e -> handleExportCsv(ExportType.ALL_COMPLAINTS));
-        ModernButton expSumBtn = new ModernButton("Export Summary CSV", ModernButton.Style.PRIMARY, true);
+        ModernButton expSumBtn = new ModernButton("Export Summary CSV", ModernButton.Style.SECONDARY, true);
         expSumBtn.addActionListener(e -> handleExportCsv(ExportType.SUMMARY));
         ModernButton expOvdBtn = new ModernButton("Export Overdue CSV", ModernButton.Style.SECONDARY, true);
         expOvdBtn.addActionListener(e -> handleExportCsv(ExportType.OVERDUE));
@@ -818,15 +800,15 @@ public class AdminDashboardPanel extends JPanel {
         // Reports 2, 3, 4, 6 in clean auto-sized cards without nested scrollbars
         JPanel topChartsRow = new JPanel(new GridLayout(1, 2, 16, 0));
         topChartsRow.setOpaque(false);
-        topChartsRow.add(wrapStaticBreakdownCard("CATEGORY-WISE COMPLAINT COUNTS", repCategoryPanel));
-        topChartsRow.add(wrapStaticBreakdownCard("PRIORITY-WISE COMPLAINT COUNTS", repPriorityPanel));
+        topChartsRow.add(wrapStaticBreakdownCard("BY CATEGORY", repCategoryPanel));
+        topChartsRow.add(wrapStaticBreakdownCard("BY PRIORITY", repPriorityPanel));
         body.add(topChartsRow);
         body.add(Box.createVerticalStrut(UITheme.s(14)));
 
         JPanel bottomChartsRow = new JPanel(new GridLayout(1, 2, 16, 0));
         bottomChartsRow.setOpaque(false);
-        bottomChartsRow.add(wrapStaticBreakdownCard("STATUS-WISE COMPLAINT COUNTS", repStatusPanel));
-        bottomChartsRow.add(wrapStaticBreakdownCard("TECHNICIAN WORKLOAD REPORT (ACTIVE TASKS)", repWorkloadPanel));
+        bottomChartsRow.add(wrapStaticBreakdownCard("BY STATUS", repStatusPanel));
+        bottomChartsRow.add(wrapStaticBreakdownCard("TECHNICIAN WORKLOAD", repWorkloadPanel));
         body.add(bottomChartsRow);
         body.add(Box.createVerticalStrut(UITheme.s(14)));
 
@@ -834,9 +816,9 @@ public class AdminDashboardPanel extends JPanel {
         JPanel overdueCard = UITheme.createCardPanel(14, 16);
         overdueCard.setLayout(new BorderLayout(0, 10));
         overdueCard.setPreferredSize(new Dimension(UITheme.s(900), UITheme.s(260)));
-        JLabel ovdTitle = new JLabel("OVERDUE COMPLAINT REPORT (PROJECT-DEFINED RESPONSE TARGETS)");
+        JLabel ovdTitle = new JLabel("OVERDUE COMPLAINTS");
         ovdTitle.setFont(UITheme.FONT_BADGE);
-        ovdTitle.setForeground(UITheme.DANGER);
+        ovdTitle.setForeground(UITheme.TEXT_MUTED);
         overdueCard.add(ovdTitle, BorderLayout.NORTH);
 
         JScrollPane repOvdScroll = new JScrollPane(repOverdueTable);
@@ -920,12 +902,11 @@ public class AdminDashboardPanel extends JPanel {
         populatePriorityBars(ovPriorityPanel, report.priorityBreakdown());
 
         int dupGroups = complaintService.getPotentialDuplicateGroups(adminUser).size();
-        ovAttentionLabel.setText("<html><b>Operational Summary:</b> "
-                + report.pendingCount() + " pending unassigned &nbsp;•&nbsp; "
-                + report.overdueCount() + " overdue &nbsp;•&nbsp; "
+        ovAttentionLabel.setText(report.pendingCount() + " pending  ·  "
+                + report.overdueCount() + " overdue  ·  "
                 + dupGroups + " duplicate cluster" + (dupGroups == 1 ? "" : "s")
-                + " &nbsp;•&nbsp; " + report.technicianWorkloads().size() + " registered technician"
-                + (report.technicianWorkloads().size() == 1 ? "" : "s") + "</html>");
+                + "  ·  " + report.technicianWorkloads().size() + " technician"
+                + (report.technicianWorkloads().size() == 1 ? "" : "s"));
     }
 
     private void reloadTechnicianFilterOptions() {
@@ -975,7 +956,7 @@ public class AdminDashboardPanel extends JPanel {
                     FORMATTER.format(c.getCreatedAt())
             });
         }
-        allCountLabel.setText("Showing " + currentComplaints.size() + " complaint"
+        allCountLabel.setText(currentComplaints.size() + " complaint"
                 + (currentComplaints.size() == 1 ? "" : "s"));
         allTableCardLayout.show(allTableHolder, currentComplaints.isEmpty() ? "EMPTY" : "TABLE");
     }
@@ -1107,8 +1088,7 @@ public class AdminDashboardPanel extends JPanel {
         panel.removeAll();
         long max = counts.values().stream().mapToLong(Long::longValue).max().orElse(1);
         for (Map.Entry<Category, Long> entry : counts.entrySet()) {
-            Color c = entry.getKey().isHighRisk() ? UITheme.DANGER : UITheme.PRIMARY;
-            panel.add(UITheme.createMetricBarRow(entry.getKey().getDisplayName(), entry.getValue(), Math.max(1, max), c));
+            panel.add(UITheme.createMetricBarRow(entry.getKey().getDisplayName(), entry.getValue(), Math.max(1, max), UITheme.PRIMARY));
         }
         panel.revalidate();
         panel.repaint();
@@ -1318,8 +1298,7 @@ public class AdminDashboardPanel extends JPanel {
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UITheme.BORDER_CARD),
                 BorderFactory.createEmptyBorder(14, 22, 14, 22)
         ));
-        header.add(UITheme.createPageHeader("Register Maintenance Technician",
-                "Only administrators can provision technician credentials."), BorderLayout.WEST);
+        header.add(UITheme.createPageHeader("Register Technician"), BorderLayout.WEST);
         dlg.add(header, BorderLayout.NORTH);
 
         JPanel formCard = UITheme.createCardPanel(16, 20);

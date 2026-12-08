@@ -121,9 +121,9 @@ public class PillBadge extends JComponent {
 
     private void updatePreferredSize() {
         FontMetrics fm = getFontMetrics(getFont() != null ? getFont() : UITheme.FONT_BADGE);
-        int width = fm.stringWidth(text) + UITheme.s(24);
-        int height = fm.getHeight() + UITheme.s(8);
-        Dimension dim = new Dimension(Math.max(UITheme.s(62), width), Math.max(UITheme.s(26), height));
+        int width = fm.stringWidth(text) + UITheme.s(20);
+        int height = fm.getHeight() + UITheme.s(7);
+        Dimension dim = new Dimension(Math.max(UITheme.s(56), width), Math.max(UITheme.s(23), height));
         setPreferredSize(dim);
         setMinimumSize(dim);
         setMaximumSize(dim);

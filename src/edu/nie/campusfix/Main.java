@@ -27,10 +27,7 @@ public class Main {
         System.setProperty("awt.useSystemAAFontSettings", "on");
         System.setProperty("swing.aatext", "true");
 
-        System.out.println("==================================================");
-        System.out.println("CampusFix – Smart Campus Maintenance System");
-        System.out.println("Object-Oriented Programming with Java (Experiential Learning)");
-        System.out.println("==================================================");
+        System.out.println("CampusFix - Campus Maintenance System");
 
         // Initialize Repositories (Data Persistence)
         UserRepository userRepository = new FileUserRepository();

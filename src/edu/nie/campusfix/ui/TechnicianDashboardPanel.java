@@ -84,7 +84,7 @@ public class TechnicianDashboardPanel extends JPanel {
     private final JLabel countLabel = new JLabel("0 tasks");
     private final ModernButton viewBtn = new ModernButton("View Details", ModernButton.Style.SECONDARY);
     private final ModernButton startBtn = new ModernButton("Start Work", ModernButton.Style.PRIMARY);
-    private final ModernButton resolveBtn = new ModernButton("Mark Resolved", ModernButton.Style.SUCCESS);
+    private final ModernButton resolveBtn = new ModernButton("Mark Resolved", ModernButton.Style.SECONDARY);
 
     private final DefaultTableModel tableModel;
     private final ModernTable complaintsTable;
@@ -198,12 +198,9 @@ public class TechnicianDashboardPanel extends JPanel {
 
         JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
-        headerRow.add(UITheme.createPageHeader(
-                "Technician Dashboard",
-                techUser.getRoleDescription() + " — Monitor assigned tasks and update repair progress."
-        ), BorderLayout.CENTER);
+        headerRow.add(UITheme.createPageHeader("Overview"), BorderLayout.CENTER);
 
-        ModernButton openQueueBtn = new ModernButton("Open Assigned Tasks Queue", ModernButton.Style.PRIMARY);
+        ModernButton openQueueBtn = new ModernButton("Assigned Tasks", ModernButton.Style.PRIMARY);
         openQueueBtn.addActionListener(e -> {
             if (onOpenTasksAction != null) {
                 onOpenTasksAction.run();
@@ -281,10 +278,7 @@ public class TechnicianDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        panel.add(UITheme.createPageHeader(
-                "My Assigned Tasks",
-                "Select an assigned task to begin work (ASSIGNED → IN PROGRESS) or record completion notes (IN PROGRESS → RESOLVED)."
-        ), BorderLayout.NORTH);
+        panel.add(UITheme.createPageHeader("Assigned Tasks"), BorderLayout.NORTH);
 
         JPanel card = UITheme.createCardPanel(14, 16);
         card.setLayout(new BorderLayout(0, 12));
@@ -455,8 +449,7 @@ public class TechnicianDashboardPanel extends JPanel {
             });
         }
 
-        countLabel.setText("Showing " + currentList.size() + " assigned task" + (currentList.size() == 1 ? "" : "s")
-                + " (double-click row for details)");
+        countLabel.setText(currentList.size() + " assigned task" + (currentList.size() == 1 ? "" : "s"));
         tasksCardLayout.show(tasksHolder, currentList.isEmpty() ? "EMPTY" : "TABLE");
         updateActionButtonStates();
     }

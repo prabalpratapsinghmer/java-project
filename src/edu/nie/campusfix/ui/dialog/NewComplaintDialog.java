@@ -97,21 +97,10 @@ public class NewComplaintDialog extends JDialog {
                 BorderFactory.createEmptyBorder(16, 24, 16, 24)
         ));
 
-        JLabel titleLbl = new JLabel("New Maintenance Complaint");
+        JLabel titleLbl = new JLabel("New Complaint");
         titleLbl.setFont(UITheme.FONT_TITLE);
         titleLbl.setForeground(UITheme.TEXT_PRIMARY);
-
-        JLabel subtitleLbl = new JLabel("Provide accurate location and details for automatic priority scoring and dispatch");
-        subtitleLbl.setFont(UITheme.FONT_SMALL);
-        subtitleLbl.setForeground(UITheme.TEXT_MUTED);
-
-        JPanel headerBox = new JPanel();
-        headerBox.setOpaque(false);
-        headerBox.setLayout(new BoxLayout(headerBox, BoxLayout.Y_AXIS));
-        headerBox.add(titleLbl);
-        headerBox.add(Box.createVerticalStrut(3));
-        headerBox.add(subtitleLbl);
-        header.add(headerBox, BorderLayout.WEST);
+        header.add(titleLbl, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
 
         // Form Card
@@ -327,13 +316,12 @@ public class NewComplaintDialog extends JDialog {
                     submittedComplaint = get();
                     complaintSubmitted = true;
                     JOptionPane.showMessageDialog(NewComplaintDialog.this,
-                            "Complaint submitted successfully!\n\n"
-                                    + "Reference Code: " + submittedComplaint.getDisplayId() + "\n"
-                                    + "Full UUID: " + submittedComplaint.getId() + "\n"
-                                    + "Calculated Priority: " + submittedComplaint.getPriority().getDisplayName()
-                                    + " (Response Target: " + submittedComplaint.getPriority().getResponseTargetHours() + "h)\n"
+                            "Complaint submitted.\n\n"
+                                    + "Reference: " + submittedComplaint.getDisplayId() + "\n"
+                                    + "Priority: " + submittedComplaint.getPriority().getDisplayName()
+                                    + " (Target: " + submittedComplaint.getPriority().getResponseTargetHours() + "h)\n"
                                     + "Status: " + submittedComplaint.getStatus().getDisplayName(),
-                            "Complaint Registered", JOptionPane.INFORMATION_MESSAGE);
+                            "Complaint Submitted", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 } catch (InterruptedException | ExecutionException ex) {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;

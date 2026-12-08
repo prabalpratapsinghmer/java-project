@@ -48,7 +48,7 @@ public class ModernButton extends JButton {
 
         if (style == Style.SIDEBAR) {
             setHorizontalAlignment(LEADING);
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(46)));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(40)));
         }
 
         addMouseListener(new MouseAdapter() {
@@ -103,12 +103,12 @@ public class ModernButton extends JButton {
         FontMetrics fm = getFontMetrics(getFont());
         int textWidth = fm.stringWidth(getText() != null ? getText() : "");
         if (style == Style.SIDEBAR) {
-            return new Dimension(Math.max(UITheme.s(216), textWidth + UITheme.s(36)), UITheme.s(46));
+            return new Dimension(Math.max(UITheme.s(200), textWidth + UITheme.s(32)), UITheme.s(40));
         }
         if (compact) {
-            return new Dimension(Math.max(UITheme.s(78), textWidth + UITheme.s(26)), UITheme.s(36));
+            return new Dimension(Math.max(UITheme.s(74), textWidth + UITheme.s(24)), UITheme.s(34));
         }
-        return new Dimension(Math.max(UITheme.s(88), textWidth + UITheme.s(30)), UITheme.s(40));
+        return new Dimension(Math.max(UITheme.s(84), textWidth + UITheme.s(28)), UITheme.s(38));
     }
 
     @Override
@@ -172,7 +172,7 @@ public class ModernButton extends JButton {
             }
         }
 
-        int arc = UITheme.s(8);
+        int arc = UITheme.s(6);
         if (bg.getAlpha() > 0) {
             g2.setColor(bg);
             g2.fillRoundRect(1, 1, w - 2, h - 2, arc, arc);
@@ -180,7 +180,7 @@ public class ModernButton extends JButton {
 
         if (style == Style.SIDEBAR && isActive) {
             g2.setColor(UITheme.PRIMARY);
-            g2.fillRoundRect(1, UITheme.s(7), UITheme.s(4), h - UITheme.s(14), UITheme.s(4), UITheme.s(4));
+            g2.fillRoundRect(1, UITheme.s(8), UITheme.s(3), h - UITheme.s(16), UITheme.s(3), UITheme.s(3));
         }
 
         if (border != null) {

@@ -164,17 +164,14 @@ public class StudentDashboardPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        // Top Greeting + Primary Action
+        // Top Header + Primary Action
         JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
-        headerRow.add(UITheme.createPageHeader(
-                "Welcome back, " + currentUser.getFullName(),
-                "Track your reported campus maintenance issues and submit new requests."
-        ), BorderLayout.CENTER);
+        headerRow.add(UITheme.createPageHeader("Overview"), BorderLayout.CENTER);
 
         JPanel ctaBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         ctaBox.setOpaque(false);
-        ModernButton newBtn = new ModernButton("+ Submit New Complaint", ModernButton.Style.PRIMARY);
+        ModernButton newBtn = new ModernButton("+ New Complaint", ModernButton.Style.PRIMARY);
         newBtn.addActionListener(e -> openNewComplaintDialog());
         ctaBox.add(newBtn);
         headerRow.add(ctaBox, BorderLayout.EAST);
@@ -229,8 +226,8 @@ public class StudentDashboardPanel extends JPanel {
         recentTableHolder.setOpaque(false);
         recentTableHolder.add(recentScroll, "TABLE");
         recentTableHolder.add(UITheme.createEmptyStatePanel(
-                "No Complaints Submitted Yet",
-                "Click '+ Submit New Complaint' above to report an electrical, plumbing, classroom, lab, hostel, or safety issue on campus."
+                "No complaints yet",
+                "Submit a new complaint to track its maintenance status here."
         ), "EMPTY");
         recentCard.add(recentTableHolder, BorderLayout.CENTER);
 
@@ -246,12 +243,9 @@ public class StudentDashboardPanel extends JPanel {
         // Header
         JPanel headerRow = new JPanel(new BorderLayout(UITheme.s(16), 0));
         headerRow.setOpaque(false);
-        headerRow.add(UITheme.createPageHeader(
-                "My Complaints",
-                "Search, filter, and inspect the complete status history of your submissions."
-        ), BorderLayout.CENTER);
+        headerRow.add(UITheme.createPageHeader("My Complaints"), BorderLayout.CENTER);
 
-        ModernButton newBtn = new ModernButton("+ Submit New Complaint", ModernButton.Style.PRIMARY);
+        ModernButton newBtn = new ModernButton("+ New Complaint", ModernButton.Style.PRIMARY);
         newBtn.addActionListener(e -> openNewComplaintDialog());
         JPanel topBtnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4));
         topBtnWrap.setOpaque(false);
@@ -428,8 +422,7 @@ public class StudentDashboardPanel extends JPanel {
                     FORMATTER.format(c.getCreatedAt())
             });
         }
-        resultCountLabel.setText("Showing " + currentList.size() + " complaint" + (currentList.size() == 1 ? "" : "s")
-                + "  •  Click header to sort or double-click row for details");
+        resultCountLabel.setText(currentList.size() + " complaint" + (currentList.size() == 1 ? "" : "s"));
         listCardLayout.show(listTableHolder, currentList.isEmpty() ? "EMPTY" : "TABLE");
     }
 

@@ -24,15 +24,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.RenderingHints;
 import java.util.Arrays;
 import java.util.concurrent.ExecutionException;
 
@@ -66,7 +61,7 @@ public class LoginFrame extends JFrame {
     public LoginFrame(AuthenticationService authService, ComplaintService complaintService,
                       PriorityService priorityService, ReportService reportService,
                       UserRepository userRepository) {
-        super("CampusFix – Smart Campus Maintenance & Complaint Management");
+        super("CampusFix - Sign in");
         this.authService = authService;
         this.complaintService = complaintService;
         this.priorityService = priorityService;
@@ -75,21 +70,19 @@ public class LoginFrame extends JFrame {
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         java.awt.Dimension screen = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
-        int initW = Math.min(screen.width - 40, UITheme.s(1240));
-        int initH = Math.min(screen.height - 60, UITheme.s(780));
+        int initW = Math.min(screen.width - 40, UITheme.s(1080));
+        int initH = Math.min(screen.height - 60, UITheme.s(740));
         setSize(initW, initH);
-        setMinimumSize(new Dimension(Math.min(screen.width - 40, UITheme.s(980)), Math.min(screen.height - 60, UITheme.s(660))));
+        setMinimumSize(new Dimension(Math.min(screen.width - 40, UITheme.s(760)), Math.min(screen.height - 60, UITheme.s(600))));
         setLocationRelativeTo(null);
         setResizable(true);
         getContentPane().setBackground(UITheme.BG_CANVAS);
         setLayout(new BorderLayout());
 
-        add(createBrandSidebar(), BorderLayout.WEST);
-
         cardHost.setBackground(UITheme.BG_CANVAS);
-        cardHost.add(wrapCenteredCard(createSignInCard(), UITheme.s(520), UITheme.s(660)), CARD_SIGN_IN);
-        cardHost.add(wrapCenteredCard(createRegisterCard(), UITheme.s(580), UITheme.s(820)), CARD_REGISTER);
-        cardHost.add(wrapCenteredCard(createAdminInitCard(), UITheme.s(580), UITheme.s(820)), CARD_ADMIN_INIT);
+        cardHost.add(wrapCenteredCard(createSignInCard(), UITheme.s(420), UITheme.s(440)), CARD_SIGN_IN);
+        cardHost.add(wrapCenteredCard(createRegisterCard(), UITheme.s(540), UITheme.s(600)), CARD_REGISTER);
+        cardHost.add(wrapCenteredCard(createAdminInitCard(), UITheme.s(540), UITheme.s(600)), CARD_ADMIN_INIT);
 
         add(cardHost, BorderLayout.CENTER);
 
@@ -114,114 +107,31 @@ public class LoginFrame extends JFrame {
         }
     }
 
-    private JPanel createBrandSidebar() {
-        JPanel brand = new JPanel() {
-            private static final long serialVersionUID = 1L;
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                GradientPaint gp = new GradientPaint(
-                        0, 0, UITheme.SIDEBAR_BG,
-                        getWidth(), getHeight(), new Color(0x1E, 0x1B, 0x4B)
-                );
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+    private JPanel createBrandHeader() {
+        JPanel header = new JPanel();
+        header.setOpaque(false);
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setBorder(BorderFactory.createEmptyBorder(0, 0, UITheme.s(16), 0));
 
-                // Subtle decorative accent circles
-                g2.setColor(new Color(0x4F, 0x46, 0xE5, 35));
-                g2.fillOval(-60, getHeight() - 220, 280, 280);
-                g2.fillOval(getWidth() - 140, -80, 220, 220);
-                g2.dispose();
-            }
-        };
-        brand.setPreferredSize(new Dimension(UITheme.s(410), UITheme.s(760)));
-        brand.setLayout(new BorderLayout());
-        brand.setBorder(BorderFactory.createEmptyBorder(UITheme.s(44), UITheme.s(36), UITheme.s(36), UITheme.s(36)));
+        JLabel brand = new JLabel("CampusFix");
+        brand.setFont(UITheme.FONT_HERO);
+        brand.setForeground(UITheme.TEXT_PRIMARY);
+        brand.setAlignmentX(CENTER_ALIGNMENT);
 
-        JPanel top = new JPanel();
-        top.setOpaque(false);
-        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        JLabel sub = new JLabel("Campus Maintenance", JLabel.CENTER);
+        sub.setFont(UITheme.FONT_SMALL);
+        sub.setForeground(UITheme.TEXT_MUTED);
+        sub.setBorder(BorderFactory.createEmptyBorder(0, UITheme.s(6), 0, UITheme.s(6)));
+        sub.setAlignmentX(CENTER_ALIGNMENT);
 
-        JLabel badge = new JLabel("CAMPUS INFRASTRUCTURE PORTAL");
-        badge.setFont(UITheme.FONT_BADGE);
-        badge.setForeground(new Color(0xA5, 0xB4, 0xFC));
-        badge.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel title = new JLabel("CampusFix");
-        title.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, UITheme.s(38)));
-        title.setForeground(Color.WHITE);
-        title.setAlignmentX(LEFT_ALIGNMENT);
-
-        JLabel subtitle = new JLabel("<html><body style='width: " + UITheme.s(260) + "px;'>Smart Campus Maintenance and Complaint Management System</body></html>");
-        subtitle.setFont(UITheme.FONT_REGULAR);
-        subtitle.setForeground(UITheme.SIDEBAR_TEXT);
-        subtitle.setAlignmentX(LEFT_ALIGNMENT);
-
-        top.add(badge);
-        top.add(Box.createVerticalStrut(10));
-        top.add(title);
-        top.add(Box.createVerticalStrut(8));
-        top.add(subtitle);
-        top.add(Box.createVerticalStrut(32));
-
-        top.add(createFeatureBullet("Deterministic Priority Engine",
-                "Automatic severity & high-risk scoring for rapid hazard response."));
-        top.add(Box.createVerticalStrut(16));
-        top.add(createFeatureBullet("7-Day Duplicate Detection",
-                "Prevents redundant dispatches across normalized campus locations."));
-        top.add(Box.createVerticalStrut(16));
-        top.add(createFeatureBullet("Role-Based Accountability",
-                "Dedicated workflows for Students/Staff, Admins, and Technicians."));
-        top.add(Box.createVerticalStrut(16));
-        top.add(createFeatureBullet("Immutable Audit Trail & Reports",
-                "Timestamped lifecycle tracking, SLA monitoring, and CSV export."));
-
-        brand.add(top, BorderLayout.NORTH);
-
-        JLabel footer = new JLabel("<html><body style='width: 290px;'>Pure Java 17+ Desktop Application<br/>PBKDF2-SHA256 Auth • Atomic Local Persistence</body></html>");
-        footer.setFont(UITheme.FONT_SMALL);
-        footer.setForeground(UITheme.SIDEBAR_MUTED);
-        brand.add(footer, BorderLayout.SOUTH);
-
-        return brand;
-    }
-
-    private JPanel createFeatureBullet(String heading, String detail) {
-        JPanel p = new JPanel(new BorderLayout(10, 2));
-        p.setOpaque(false);
-        p.setAlignmentX(LEFT_ALIGNMENT);
-        p.setMaximumSize(new Dimension(UITheme.s(340), UITheme.s(78)));
-
-        JLabel dot = new JLabel("●");
-        dot.setFont(UITheme.FONT_SMALL);
-        dot.setForeground(new Color(0x81, 0x8C, 0xF8));
-        dot.setVerticalAlignment(JLabel.TOP);
-
-        JPanel text = new JPanel();
-        text.setOpaque(false);
-        text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-
-        JLabel h = new JLabel(heading);
-        h.setFont(UITheme.FONT_BOLD);
-        h.setForeground(Color.WHITE);
-
-        JLabel d = new JLabel("<html><body style='width: " + UITheme.s(235) + "px;'>" + detail + "</body></html>");
-        d.setFont(UITheme.FONT_SMALL);
-        d.setForeground(UITheme.SIDEBAR_MUTED);
-
-        text.add(h);
-        text.add(Box.createVerticalStrut(2));
-        text.add(d);
-
-        p.add(dot, BorderLayout.WEST);
-        p.add(text, BorderLayout.CENTER);
-        return p;
+        header.add(brand);
+        header.add(Box.createVerticalStrut(UITheme.s(2)));
+        header.add(sub);
+        return header;
     }
 
     private JPanel createSignInCard() {
-        JPanel card = UITheme.createCardPanel(28, 30);
+        JPanel card = UITheme.createCardPanel(26, 28);
         card.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 4, 4, 4);
@@ -230,17 +140,11 @@ public class LoginFrame extends JFrame {
 
         int row = 0;
         gbc.gridy = row++;
-        JLabel heading = new JLabel("Sign in to your account");
+        gbc.insets = new Insets(0, 4, 16, 4);
+        JLabel heading = new JLabel("Sign in");
         heading.setFont(UITheme.FONT_TITLE);
         heading.setForeground(UITheme.TEXT_PRIMARY);
         card.add(heading, gbc);
-
-        gbc.gridy = row++;
-        gbc.insets = new Insets(0, 4, 18, 4);
-        JLabel sub = new JLabel("Enter your CampusFix credentials to access your role dashboard.");
-        sub.setFont(UITheme.FONT_SMALL);
-        sub.setForeground(UITheme.TEXT_MUTED);
-        card.add(sub, gbc);
 
         JTextField usernameField = new JTextField();
         JPasswordField passwordField = new JPasswordField();
@@ -271,7 +175,7 @@ public class LoginFrame extends JFrame {
         gbc.gridy = row++;
         card.add(showPass, gbc);
 
-        signInSubmitBtn = new ModernButton("Sign In to CampusFix", ModernButton.Style.PRIMARY);
+        signInSubmitBtn = new ModernButton("Sign in", ModernButton.Style.PRIMARY);
         signInSubmitBtn.addActionListener(e -> {
             String u = usernameField.getText().trim();
             char[] p = passwordField.getPassword();
@@ -292,7 +196,7 @@ public class LoginFrame extends JFrame {
                 @Override
                 protected void done() {
                     signInSubmitBtn.setEnabled(true);
-                    signInSubmitBtn.setText("Sign In to CampusFix");
+                    signInSubmitBtn.setText("Sign in");
                     try {
                         User user = get();
                         passwordField.setText("");
@@ -317,11 +221,11 @@ public class LoginFrame extends JFrame {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER_CARD),
                 BorderFactory.createEmptyBorder(14, 0, 0, 0)
         ));
-        JLabel promptLbl = new JLabel("New student or staff member?");
+        JLabel promptLbl = new JLabel("New student or staff?");
         promptLbl.setFont(UITheme.FONT_SMALL);
         promptLbl.setForeground(UITheme.TEXT_MUTED);
 
-        ModernButton goRegBtn = new ModernButton("Create Account", ModernButton.Style.GHOST);
+        ModernButton goRegBtn = new ModernButton("Create account", ModernButton.Style.GHOST);
         goRegBtn.addActionListener(e -> showCard(CARD_REGISTER));
 
         switchRow.add(promptLbl, BorderLayout.WEST);
@@ -346,14 +250,14 @@ public class LoginFrame extends JFrame {
         gbc.gridwidth = 2;
         gbc.gridy = row++;
         gbc.insets = new Insets(0, 4, 2, 4);
-        JLabel heading = new JLabel("Create Student / Staff Account");
+        JLabel heading = new JLabel("Create account");
         heading.setFont(UITheme.FONT_TITLE);
         heading.setForeground(UITheme.TEXT_PRIMARY);
         card.add(heading, gbc);
 
         gbc.gridy = row++;
         gbc.insets = new Insets(0, 4, 14, 4);
-        JLabel sub = new JLabel("Public registration creates standard Student / Staff accounts only.");
+        JLabel sub = new JLabel("Student and staff registration");
         sub.setFont(UITheme.FONT_SMALL);
         sub.setForeground(UITheme.TEXT_MUTED);
         card.add(sub, gbc);
@@ -395,7 +299,7 @@ public class LoginFrame extends JFrame {
         gbc.insets = new Insets(2, 4, 12, 4);
         card.add(showPass, gbc);
 
-        registerSubmitBtn = new ModernButton("Create Account & Sign In", ModernButton.Style.PRIMARY);
+        registerSubmitBtn = new ModernButton("Create account", ModernButton.Style.PRIMARY);
         registerSubmitBtn.addActionListener(e -> {
             char[] pass = passField.getPassword();
             char[] confirm = confirmPassField.getPassword();
@@ -427,7 +331,7 @@ public class LoginFrame extends JFrame {
                 @Override
                 protected void done() {
                     registerSubmitBtn.setEnabled(true);
-                    registerSubmitBtn.setText("Create Account & Sign In");
+                    registerSubmitBtn.setText("Create account");
                     try {
                         User student = get();
                         passField.setText("");
@@ -455,10 +359,10 @@ public class LoginFrame extends JFrame {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER_CARD),
                 BorderFactory.createEmptyBorder(12, 0, 0, 0)
         ));
-        JLabel alreadyLbl = new JLabel("Already have a CampusFix account?");
+        JLabel alreadyLbl = new JLabel("Already have an account?");
         alreadyLbl.setFont(UITheme.FONT_SMALL);
         alreadyLbl.setForeground(UITheme.TEXT_MUTED);
-        ModernButton backBtn = new ModernButton("Back to Sign In", ModernButton.Style.GHOST);
+        ModernButton backBtn = new ModernButton("Sign in", ModernButton.Style.GHOST);
         backBtn.addActionListener(e -> showCard(CARD_SIGN_IN));
         backRow.add(alreadyLbl, BorderLayout.WEST);
         backRow.add(backBtn, BorderLayout.EAST);
@@ -482,14 +386,14 @@ public class LoginFrame extends JFrame {
         gbc.gridwidth = 2;
         gbc.gridy = row++;
         gbc.insets = new Insets(0, 4, 2, 4);
-        JLabel heading = new JLabel("Initial Administrator Setup");
+        JLabel heading = new JLabel("Administrator setup");
         heading.setFont(UITheme.FONT_TITLE);
         heading.setForeground(UITheme.TEXT_PRIMARY);
         card.add(heading, gbc);
 
         gbc.gridy = row++;
         gbc.insets = new Insets(0, 4, 14, 4);
-        JLabel sub = new JLabel("First launch detected — configure your primary administrator account.");
+        JLabel sub = new JLabel("Configure the primary administrator account.");
         sub.setFont(UITheme.FONT_SMALL);
         sub.setForeground(UITheme.TEXT_MUTED);
         card.add(sub, gbc);
@@ -531,7 +435,7 @@ public class LoginFrame extends JFrame {
         gbc.insets = new Insets(2, 4, 12, 4);
         card.add(showPass, gbc);
 
-        adminInitSubmitBtn = new ModernButton("Complete Administrator Setup", ModernButton.Style.PRIMARY);
+        adminInitSubmitBtn = new ModernButton("Create administrator", ModernButton.Style.PRIMARY);
         adminInitSubmitBtn.addActionListener(e -> {
             char[] pass = passField.getPassword();
             char[] confirm = confirmPassField.getPassword();
@@ -563,7 +467,7 @@ public class LoginFrame extends JFrame {
                 @Override
                 protected void done() {
                     adminInitSubmitBtn.setEnabled(true);
-                    adminInitSubmitBtn.setText("Complete Administrator Setup");
+                    adminInitSubmitBtn.setText("Create administrator");
                     try {
                         User admin = get();
                         passField.setText("");
@@ -636,6 +540,7 @@ public class LoginFrame extends JFrame {
             }
         };
         holder.setOpaque(false);
+        holder.add(createBrandHeader(), BorderLayout.NORTH);
         holder.add(card, BorderLayout.CENTER);
 
         GridBagConstraints gbc = new GridBagConstraints();

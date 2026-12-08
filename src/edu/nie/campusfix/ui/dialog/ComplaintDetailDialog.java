@@ -83,15 +83,16 @@ public class ComplaintDetailDialog extends JDialog {
         idRow.setOpaque(false);
         idRow.setAlignmentX(LEFT_ALIGNMENT);
 
-        JLabel idLbl = new JLabel("Ref " + complaint.getDisplayId() + "  •  UUID: " + complaint.getId() + "   ");
+        JLabel idLbl = new JLabel(complaint.getDisplayId() + "   ");
         idLbl.setFont(UITheme.FONT_MONO);
         idLbl.setForeground(UITheme.TEXT_MUTED);
+        idLbl.setToolTipText("Full ID: " + complaint.getId());
 
         ModernButton copyBtn = new ModernButton("Copy ID", ModernButton.Style.GHOST, true);
-        copyBtn.setPreferredSize(new Dimension(UITheme.s(88), UITheme.s(28)));
+        copyBtn.setPreferredSize(new Dimension(UITheme.s(82), UITheme.s(26)));
         copyBtn.addActionListener(e -> {
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(complaint.getId()), null);
-            copyBtn.setText("Copied!");
+            copyBtn.setText("Copied");
         });
 
         idRow.add(idLbl);
@@ -142,7 +143,7 @@ public class ComplaintDetailDialog extends JDialog {
 
         // 4-Step Lifecycle Stepper Card
         JPanel stepperCard = createLifecycleStepper(complaint.getStatus());
-        stepperCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
+        stepperCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(64)));
         contentPanel.add(stepperCard);
         contentPanel.add(Box.createVerticalStrut(12));
 
@@ -175,16 +176,15 @@ public class ComplaintDetailDialog extends JDialog {
         }
 
         String explanation = priorityService.explainCalculation(complaint.getSeverity(), complaint.getCategory());
-        JPanel ruleBanner = new JPanel(new BorderLayout(UITheme.s(8), 0));
-        ruleBanner.setBackground(UITheme.PRIMARY_SOFT);
-        ruleBanner.setBorder(BorderFactory.createEmptyBorder(UITheme.s(7), UITheme.s(10), UITheme.s(7), UITheme.s(10)));
-        JLabel expTitleLbl = new JLabel("Priority Calculation Rule:");
-        expTitleLbl.setFont(UITheme.FONT_SMALL_BOLD);
-        expTitleLbl.setForeground(UITheme.PRIMARY);
-        JLabel expLbl = new JLabel(explanation);
+        JPanel ruleBanner = new JPanel(new BorderLayout());
+        ruleBanner.setBackground(UITheme.BG_SUBTLE);
+        ruleBanner.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UITheme.BORDER_CARD, 1),
+                BorderFactory.createEmptyBorder(UITheme.s(8), UITheme.s(12), UITheme.s(8), UITheme.s(12))
+        ));
+        JLabel expLbl = new JLabel("<html><b>Priority Rule:</b> " + escapeHtml(explanation) + "</html>");
         expLbl.setFont(UITheme.FONT_SMALL);
-        expLbl.setForeground(UITheme.PRIMARY);
-        ruleBanner.add(expTitleLbl, BorderLayout.WEST);
+        expLbl.setForeground(UITheme.TEXT_SECONDARY);
         ruleBanner.add(expLbl, BorderLayout.CENTER);
 
         gbc.gridx = 0;
@@ -199,7 +199,7 @@ public class ComplaintDetailDialog extends JDialog {
         // Description Card
         JPanel descCard = UITheme.createCardPanel(14, 18);
         descCard.setLayout(new BorderLayout(0, 6));
-        JLabel descTitle = new JLabel("COMPLAINT DESCRIPTION");
+        JLabel descTitle = new JLabel("DESCRIPTION");
         descTitle.setFont(UITheme.FONT_BADGE);
         descTitle.setForeground(UITheme.TEXT_MUTED);
         JLabel descBody = new JLabel("<html><body style='width: 560px;'>" + escapeHtml(complaint.getDescription()) + "</body></html>");
@@ -230,43 +230,34 @@ public class ComplaintDetailDialog extends JDialog {
         JPanel auditCard = UITheme.createCardPanel(14, 18);
         auditCard.setLayout(new BorderLayout(0, 10));
         List<ComplaintHistoryEntry> history = complaint.getAuditHistory();
-        JLabel auditTitle = new JLabel("LIFECYCLE AUDIT HISTORY (" + history.size() + " EVENTS)");
+        JLabel auditTitle = new JLabel("ACTIVITY LOG (" + history.size() + ")");
         auditTitle.setFont(UITheme.FONT_BADGE);
         auditTitle.setForeground(UITheme.TEXT_MUTED);
         auditCard.add(auditTitle, BorderLayout.NORTH);
 
-        String[] cols = {"Timestamp", "Action", "Actor", "Actor Ref", "Notes"};
+        String[] cols = {"Timestamp", "Action", "Actor", "Notes"};
         DefaultTableModel model = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
-            @Override
-            public Class<?> getColumnClass(int col) {
-                if (col == 3) return ModernTable.IdBadgeValue.class;
-                return String.class;
-            }
         };
 
         for (ComplaintHistoryEntry entry : history) {
-            String cleanActor = entry.getActorId().replace("-", "").toUpperCase(java.util.Locale.ROOT);
-            String shortActorId = "#" + (cleanActor.length() > 6 ? cleanActor.substring(0, 6) : cleanActor);
             model.addRow(new Object[]{
                     FORMATTER.format(entry.getTimestamp()),
                     entry.getActionType().getDisplayName(),
                     entry.getActorName(),
-                    new ModernTable.IdBadgeValue(shortActorId, entry.getActorId()),
                     entry.getNotes()
             });
         }
 
         ModernTable auditTable = new ModernTable(model);
-        auditTable.setRowHeight(UITheme.s(38));
-        auditTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(168));
+        auditTable.setRowHeight(UITheme.s(36));
+        auditTable.getColumnModel().getColumn(0).setPreferredWidth(UITheme.s(160));
         auditTable.getColumnModel().getColumn(1).setPreferredWidth(UITheme.s(155));
-        auditTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(128));
-        auditTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(86));
-        auditTable.getColumnModel().getColumn(4).setPreferredWidth(UITheme.s(235));
+        auditTable.getColumnModel().getColumn(2).setPreferredWidth(UITheme.s(135));
+        auditTable.getColumnModel().getColumn(3).setPreferredWidth(UITheme.s(310));
 
         int visibleRows = Math.max(3, Math.min(5, history.size()));
         int auditHeight = UITheme.s(42) + visibleRows * UITheme.s(38) + UITheme.s(6);
@@ -296,7 +287,7 @@ public class ComplaintDetailDialog extends JDialog {
     }
 
     private JPanel createLifecycleStepper(ComplaintStatus currentStatus) {
-        JPanel card = UITheme.createCardPanel(12, 18);
+        JPanel card = UITheme.createCardPanel(10, 14);
         card.setLayout(new GridLayout(1, 4, 8, 0));
         ComplaintStatus[] stages = ComplaintStatus.values();
         int currentIdx = currentStatus.ordinal();
@@ -308,18 +299,18 @@ public class ComplaintDetailDialog extends JDialog {
             final boolean active = !isTerminalResolved && (i == currentIdx);
             final ComplaintStatus stage = stages[i];
 
-            JPanel stepPanel = new JPanel(new BorderLayout(0, 4)) {
+            JPanel stepPanel = new JPanel(new BorderLayout()) {
                 private static final long serialVersionUID = 1L;
                 @Override
                 protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    Color bg = active ? UITheme.PRIMARY_SOFT : (completed ? UITheme.BADGE_RESOLVED_BG : UITheme.BG_CANVAS);
-                    Color border = active ? UITheme.PRIMARY : (completed ? UITheme.BADGE_RESOLVED_BORDER : UITheme.BORDER_CARD);
+                    Color bg = active ? UITheme.PRIMARY_SOFT : (completed ? UITheme.BG_SUBTLE : Color.WHITE);
+                    Color border = active ? UITheme.PRIMARY : UITheme.BORDER_CARD;
                     g2.setColor(bg);
-                    g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                    g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 6, 6);
                     g2.setColor(border);
-                    g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                    g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 6, 6);
                     g2.dispose();
                     super.paintComponent(g);
                 }
@@ -327,16 +318,11 @@ public class ComplaintDetailDialog extends JDialog {
             stepPanel.setOpaque(false);
             stepPanel.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-            String badge = completed ? "✓ Step " + stepNum : "Step " + stepNum;
-            JLabel numLbl = new JLabel(badge, SwingConstants.CENTER);
-            numLbl.setFont(UITheme.FONT_BADGE);
-            numLbl.setForeground(active ? UITheme.PRIMARY : (completed ? UITheme.SUCCESS : UITheme.TEXT_MUTED));
+            String labelText = stepNum + ". " + stage.getDisplayName();
+            JLabel nameLbl = new JLabel(labelText, SwingConstants.CENTER);
+            nameLbl.setFont(active || completed ? UITheme.FONT_SMALL_BOLD : UITheme.FONT_SMALL);
+            nameLbl.setForeground(active ? UITheme.PRIMARY : (completed ? UITheme.TEXT_PRIMARY : UITheme.TEXT_MUTED));
 
-            JLabel nameLbl = new JLabel(stage.getDisplayName(), SwingConstants.CENTER);
-            nameLbl.setFont(UITheme.FONT_SMALL_BOLD);
-            nameLbl.setForeground(active ? UITheme.TEXT_PRIMARY : (completed ? UITheme.BADGE_RESOLVED_FG : UITheme.TEXT_MUTED));
-
-            stepPanel.add(numLbl, BorderLayout.NORTH);
             stepPanel.add(nameLbl, BorderLayout.CENTER);
             card.add(stepPanel);
         }

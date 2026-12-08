@@ -44,7 +44,7 @@ public class ResolveComplaintDialog extends JDialog {
 
     private final JTextArea notesArea = new JTextArea(6, 32);
     private final JLabel countLabel = new JLabel("0 / 1000 characters (min 5)");
-    private final ModernButton resolveBtn = new ModernButton("Mark as Resolved", ModernButton.Style.SUCCESS);
+    private final ModernButton resolveBtn = new ModernButton("Mark Resolved", ModernButton.Style.PRIMARY);
     private final ModernButton cancelBtn = new ModernButton("Cancel", ModernButton.Style.SECONDARY);
 
     public ResolveComplaintDialog(JFrame parent, ComplaintService complaintService,
@@ -74,7 +74,7 @@ public class ResolveComplaintDialog extends JDialog {
                 BorderFactory.createEmptyBorder(16, 22, 16, 22)
         ));
 
-        JLabel titleLbl = new JLabel("Complete & Resolve Task");
+        JLabel titleLbl = new JLabel("Resolve Complaint");
         titleLbl.setFont(UITheme.FONT_TITLE);
         titleLbl.setForeground(UITheme.TEXT_PRIMARY);
 
@@ -171,7 +171,7 @@ public class ResolveComplaintDialog extends JDialog {
                             "Resolution Recorded", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 } catch (InterruptedException | ExecutionException ex) {
-                    resolveBtn.setText("Mark as Resolved");
+                    resolveBtn.setText("Mark Resolved");
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     JOptionPane.showMessageDialog(ResolveComplaintDialog.this,
                             cause.getMessage(), "Resolution Error", JOptionPane.ERROR_MESSAGE);

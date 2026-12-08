@@ -52,7 +52,7 @@ public class MainFrame extends JFrame {
     public MainFrame(User currentUser, AuthenticationService authService,
                      ComplaintService complaintService, PriorityService priorityService,
                      ReportService reportService, UserRepository userRepository) {
-        super("CampusFix – Smart Campus Maintenance System (" + currentUser.getRole().getDisplayName() + ")");
+        super("CampusFix");
         this.currentUser = currentUser;
         this.authService = authService;
         this.complaintService = complaintService;
@@ -94,15 +94,15 @@ public class MainFrame extends JFrame {
         lgbc.anchor = GridBagConstraints.CENTER;
 
         JLabel brandLbl = new JLabel("CampusFix");
-        brandLbl.setFont(UITheme.FONT_TITLE);
-        brandLbl.setForeground(UITheme.PRIMARY);
+        brandLbl.setFont(UITheme.FONT_SUBTITLE);
+        brandLbl.setForeground(UITheme.TEXT_PRIMARY);
 
-        JLabel sep = new JLabel("|");
+        JLabel sep = new JLabel("/");
         sep.setFont(UITheme.FONT_REGULAR);
         sep.setForeground(UITheme.BORDER_INPUT);
 
-        headerContextLabel.setFont(UITheme.FONT_BOLD);
-        headerContextLabel.setForeground(UITheme.TEXT_SECONDARY);
+        headerContextLabel.setFont(UITheme.FONT_REGULAR);
+        headerContextLabel.setForeground(UITheme.TEXT_MUTED);
 
         lgbc.gridx = 0;
         lgbc.insets = new Insets(0, 0, 0, UITheme.s(10));
@@ -147,75 +147,55 @@ public class MainFrame extends JFrame {
     private JPanel createSidebarPanel() {
         JPanel sidebar = new JPanel();
         sidebar.setBackground(UITheme.SIDEBAR_BG);
-        sidebar.setPreferredSize(new Dimension(UITheme.s(252), getHeight()));
+        sidebar.setPreferredSize(new Dimension(UITheme.s(232), getHeight()));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(UITheme.s(20), UITheme.s(14), UITheme.s(20), UITheme.s(14)));
-
-        JLabel navTitle = new JLabel("WORKSPACE");
-        navTitle.setFont(UITheme.FONT_BADGE);
-        navTitle.setForeground(UITheme.SIDEBAR_MUTED);
-        navTitle.setBorder(BorderFactory.createEmptyBorder(0, UITheme.s(8), 0, 0));
-        navTitle.setAlignmentX(LEFT_ALIGNMENT);
-        sidebar.add(navTitle);
-        sidebar.add(Box.createVerticalStrut(UITheme.s(12)));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(UITheme.s(18), UITheme.s(12), UITheme.s(16), UITheme.s(12)));
 
         if (currentUser.getRole() == Role.STUDENT) {
-            addNavButton(sidebar, StudentDashboardPanel.VIEW_DASHBOARD, "Dashboard", () -> switchStudentView(StudentDashboardPanel.VIEW_DASHBOARD, "Student Dashboard"));
+            addNavButton(sidebar, StudentDashboardPanel.VIEW_DASHBOARD, "Overview", () -> switchStudentView(StudentDashboardPanel.VIEW_DASHBOARD, "Overview"));
             addNavButton(sidebar, StudentDashboardPanel.VIEW_MY_COMPLAINTS, "My Complaints", () -> switchStudentView(StudentDashboardPanel.VIEW_MY_COMPLAINTS, "My Complaints"));
 
-            sidebar.add(Box.createVerticalStrut(UITheme.s(10)));
-            ModernButton newCompBtn = new ModernButton("+ New Complaint", ModernButton.Style.PRIMARY);
-            newCompBtn.setAlignmentX(LEFT_ALIGNMENT);
-            newCompBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(42)));
-            newCompBtn.addActionListener(e -> {
-                if (studentDashboard != null) {
-                    studentDashboard.openNewComplaintDialog();
-                }
-            });
-            sidebar.add(newCompBtn);
-
-            setActiveNav(StudentDashboardPanel.VIEW_DASHBOARD, "Student Dashboard");
+            setActiveNav(StudentDashboardPanel.VIEW_DASHBOARD, "Overview");
 
         } else if (currentUser.getRole() == Role.ADMIN) {
-            addNavButton(sidebar, AdminDashboardPanel.VIEW_DASHBOARD, "Dashboard Overview", () -> switchAdminView(AdminDashboardPanel.VIEW_DASHBOARD, "Administrator Dashboard"));
+            addNavButton(sidebar, AdminDashboardPanel.VIEW_DASHBOARD, "Overview", () -> switchAdminView(AdminDashboardPanel.VIEW_DASHBOARD, "Overview"));
             addNavButton(sidebar, AdminDashboardPanel.VIEW_ALL_COMPLAINTS, "All Complaints", () -> switchAdminView(AdminDashboardPanel.VIEW_ALL_COMPLAINTS, "All Complaints"));
-            addNavButton(sidebar, AdminDashboardPanel.VIEW_DUPLICATES, "Duplicate Review", () -> switchAdminView(AdminDashboardPanel.VIEW_DUPLICATES, "Potential Duplicates"));
-            addNavButton(sidebar, AdminDashboardPanel.VIEW_OVERDUE, "Overdue Queue", () -> switchAdminView(AdminDashboardPanel.VIEW_OVERDUE, "Overdue Complaints"));
-            addNavButton(sidebar, AdminDashboardPanel.VIEW_TECHNICIANS, "Technicians", () -> switchAdminView(AdminDashboardPanel.VIEW_TECHNICIANS, "Technician Roster"));
-            addNavButton(sidebar, AdminDashboardPanel.VIEW_REPORTS, "Reports & Export", () -> switchAdminView(AdminDashboardPanel.VIEW_REPORTS, "Reports & Analytics"));
+            addNavButton(sidebar, AdminDashboardPanel.VIEW_DUPLICATES, "Duplicates", () -> switchAdminView(AdminDashboardPanel.VIEW_DUPLICATES, "Duplicates"));
+            addNavButton(sidebar, AdminDashboardPanel.VIEW_OVERDUE, "Overdue", () -> switchAdminView(AdminDashboardPanel.VIEW_OVERDUE, "Overdue"));
+            addNavButton(sidebar, AdminDashboardPanel.VIEW_TECHNICIANS, "Technicians", () -> switchAdminView(AdminDashboardPanel.VIEW_TECHNICIANS, "Technicians"));
+            addNavButton(sidebar, AdminDashboardPanel.VIEW_REPORTS, "Reports", () -> switchAdminView(AdminDashboardPanel.VIEW_REPORTS, "Reports"));
 
-            setActiveNav(AdminDashboardPanel.VIEW_DASHBOARD, "Administrator Dashboard");
+            setActiveNav(AdminDashboardPanel.VIEW_DASHBOARD, "Overview");
 
         } else if (currentUser.getRole() == Role.TECHNICIAN) {
-            addNavButton(sidebar, TechnicianDashboardPanel.VIEW_DASHBOARD, "Technician Dashboard", () -> switchTechView(TechnicianDashboardPanel.VIEW_DASHBOARD, "Technician Dashboard"));
+            addNavButton(sidebar, TechnicianDashboardPanel.VIEW_DASHBOARD, "Overview", () -> switchTechView(TechnicianDashboardPanel.VIEW_DASHBOARD, "Overview"));
             addNavButton(sidebar, TechnicianDashboardPanel.VIEW_TASKS, "Assigned Tasks", () -> switchTechView(TechnicianDashboardPanel.VIEW_TASKS, "Assigned Tasks"));
 
-            setActiveNav(TechnicianDashboardPanel.VIEW_DASHBOARD, "Technician Dashboard");
+            setActiveNav(TechnicianDashboardPanel.VIEW_DASHBOARD, "Overview");
         }
 
         sidebar.add(Box.createVerticalGlue());
 
-        // Account footer card in sidebar
-        JPanel footerCard = new JPanel(new BorderLayout(0, UITheme.s(4)));
-        footerCard.setBackground(UITheme.SIDEBAR_HOVER);
+        // Minimal account footer in sidebar
+        JPanel footerCard = new JPanel(new BorderLayout(0, UITheme.s(2)));
+        footerCard.setOpaque(false);
         footerCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UITheme.SIDEBAR_BORDER, 1),
-                BorderFactory.createEmptyBorder(UITheme.s(10), UITheme.s(12), UITheme.s(10), UITheme.s(12))
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.SIDEBAR_BORDER),
+                BorderFactory.createEmptyBorder(UITheme.s(12), UITheme.s(8), UITheme.s(2), UITheme.s(8))
         ));
         footerCard.setAlignmentX(LEFT_ALIGNMENT);
-        footerCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(108)));
+        footerCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, UITheme.s(64)));
 
-        JLabel signedInAs = new JLabel("SIGNED IN AS @" + currentUser.getUsername());
-        signedInAs.setFont(UITheme.FONT_BADGE);
-        signedInAs.setForeground(new Color(0xA5, 0xB4, 0xFC));
+        JLabel nameLbl = new JLabel(currentUser.getFullName());
+        nameLbl.setFont(UITheme.FONT_SMALL_BOLD);
+        nameLbl.setForeground(Color.WHITE);
 
-        JLabel roleDesc = new JLabel("<html><div style='width: " + UITheme.s(150) + "px;'>"
-                + currentUser.getRoleDescription() + "</div></html>");
-        roleDesc.setFont(UITheme.FONT_SMALL);
-        roleDesc.setForeground(UITheme.SIDEBAR_TEXT);
+        JLabel handleLbl = new JLabel("@" + currentUser.getUsername());
+        handleLbl.setFont(UITheme.FONT_SMALL);
+        handleLbl.setForeground(UITheme.SIDEBAR_MUTED);
 
-        footerCard.add(signedInAs, BorderLayout.NORTH);
-        footerCard.add(roleDesc, BorderLayout.CENTER);
+        footerCard.add(nameLbl, BorderLayout.NORTH);
+        footerCard.add(handleLbl, BorderLayout.SOUTH);
         sidebar.add(footerCard);
 
         return sidebar;
@@ -271,11 +251,11 @@ public class MainFrame extends JFrame {
             adminDashboard.setNavigationHandler(view -> {
                 String title = switch (view) {
                     case AdminDashboardPanel.VIEW_ALL_COMPLAINTS -> "All Complaints";
-                    case AdminDashboardPanel.VIEW_DUPLICATES -> "Potential Duplicates";
-                    case AdminDashboardPanel.VIEW_OVERDUE -> "Overdue Complaints";
-                    case AdminDashboardPanel.VIEW_TECHNICIANS -> "Technician Roster";
-                    case AdminDashboardPanel.VIEW_REPORTS -> "Reports & Analytics";
-                    default -> "Administrator Dashboard";
+                    case AdminDashboardPanel.VIEW_DUPLICATES -> "Duplicates";
+                    case AdminDashboardPanel.VIEW_OVERDUE -> "Overdue";
+                    case AdminDashboardPanel.VIEW_TECHNICIANS -> "Technicians";
+                    case AdminDashboardPanel.VIEW_REPORTS -> "Reports";
+                    default -> "Overview";
                 };
                 switchAdminView(view, title);
             });

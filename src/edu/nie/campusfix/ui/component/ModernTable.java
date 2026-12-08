@@ -34,7 +34,7 @@ import java.util.Locale;
 @SuppressWarnings({"serial", "this-escape"})
 public class ModernTable extends JTable {
     private static final long serialVersionUID = 1L;
-    private static final Color ROW_ALT = new Color(0xF8, 0xFA, 0xFC);
+    private static final Color ROW_ALT = new Color(0xFA, 0xFB, 0xFC);
 
     /**
      * Compact table cell representation for UUID-backed identifiers: renders a readable
@@ -64,10 +64,10 @@ public class ModernTable extends JTable {
     }
 
     private void initStyle() {
-        setRowHeight(UITheme.s(46));
+        setRowHeight(UITheme.s(40));
         setShowVerticalLines(false);
         setShowHorizontalLines(true);
-        setGridColor(new Color(0xE2, 0xE8, 0xF0));
+        setGridColor(new Color(0xF1, 0xF5, 0xF9));
         setBackground(Color.WHITE);
         setForeground(UITheme.TEXT_PRIMARY);
         setSelectionBackground(UITheme.PRIMARY_SOFT);
@@ -80,7 +80,7 @@ public class ModernTable extends JTable {
 
         // Explicit cross-platform header styling with sort indicator arrows
         JTableHeader header = getTableHeader();
-        header.setPreferredSize(new Dimension(header.getPreferredSize().width, UITheme.s(42)));
+        header.setPreferredSize(new Dimension(header.getPreferredSize().width, UITheme.s(36)));
         header.setBackground(UITheme.BG_SUBTLE);
         header.setForeground(UITheme.TEXT_SECONDARY);
         header.setFont(UITheme.FONT_SMALL_BOLD);
@@ -234,7 +234,7 @@ public class ModernTable extends JTable {
                                                        int row, int column) {
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
             setFont(UITheme.FONT_BOLD);
-            setForeground(UITheme.PRIMARY);
+            setForeground(UITheme.TEXT_PRIMARY);
             setHorizontalAlignment(JLabel.LEFT);
             return this;
         }
@@ -290,7 +290,7 @@ public class ModernTable extends JTable {
                 int padX = UITheme.s(8);
                 int desiredW = Math.max(UITheme.s(66), fm.stringWidth(badgeText) + UITheme.s(22));
                 int pillW = Math.min(Math.max(0, getWidth() - padX * 2), desiredW);
-                int pillH = UITheme.s(26);
+                int pillH = UITheme.s(23);
                 int x = padX;
                 int y = (getHeight() - pillH) / 2;
                 PillBadge.paintPill(g2, x, y, pillW, pillH, badgeText,
@@ -343,7 +343,7 @@ public class ModernTable extends JTable {
                 int padX = UITheme.s(8);
                 int desiredW = Math.max(UITheme.s(66), fm.stringWidth(tagText) + UITheme.s(20));
                 int pillW = Math.min(Math.max(0, getWidth() - padX * 2), desiredW);
-                int pillH = UITheme.s(25);
+                int pillH = UITheme.s(23);
                 int x = padX;
                 int y = (getHeight() - pillH) / 2;
                 PillBadge.paintPill(g2, x, y, pillW, pillH, tagText,

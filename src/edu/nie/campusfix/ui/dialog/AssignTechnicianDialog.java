@@ -56,10 +56,10 @@ public class AssignTechnicianDialog extends JDialog {
     private record TechnicianItem(TechnicianUser tech, long activeTasks, boolean specialtyMatch, boolean currentAssignee) {
         @Override
         public String toString() {
-            String rec = specialtyMatch ? " ★ Match" : "";
+            String rec = specialtyMatch ? " (Match)" : "";
             String cur = currentAssignee ? " (Current)" : "";
             return tech.getFullName() + " [" + tech.getSpecialization().getDisplayName() + "]"
-                    + rec + cur + " — Active Tasks: " + activeTasks;
+                    + rec + cur + " - " + activeTasks + " active";
         }
     }
 
